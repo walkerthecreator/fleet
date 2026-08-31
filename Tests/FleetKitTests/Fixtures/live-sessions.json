@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1f2e3d4c",
+    "cwd": "/Users/you/projects/me/web-app",
+    "kind": "background",
+    "startedAt": 1787729499484,
+    "sessionId": "1f2e3d4c-0000-4000-8000-000000000001",
+    "name": "Move old settings page to a new layout",
+    "state": "blocked"
+  },
+  {
+    "pid": 5440,
+    "cwd": "/Users/you/projects/ui",
+    "kind": "interactive",
+    "startedAt": 1788158069391,
+    "sessionId": "2f2e3d4c-0000-4000-8000-000000000002",
+    "name": "ui-61",
+    "status": "idle"
+  },
+  {
+    "pid": 9859,
+    "cwd": "/Users/you/projects/api",
+    "kind": "interactive",
+    "startedAt": 1788162444664,
+    "sessionId": "3f2e3d4c-0000-4000-8000-000000000003",
+    "name": "checkout-total-error",
+    "status": "waiting",
+    "waitingFor": "permission prompt"
+  },
+  {
+    "pid": 32339,
+    "cwd": "/Users/you/projects/api",
+    "kind": "interactive",
+    "startedAt": 1788203791443,
+    "sessionId": "4f2e3d4c-0000-4000-8000-000000000004",
+    "name": "api-f4"
+  },
+  {
+    "pid": 33000,
+    "cwd": "/Users/you/projects/me",
+    "kind": "interactive",
+    "startedAt": 1788204741987,
+    "sessionId": "5f2e3d4c-0000-4000-8000-000000000005",
+    "name": "docs-search-update",
+    "status": "busy"
+  }
+]

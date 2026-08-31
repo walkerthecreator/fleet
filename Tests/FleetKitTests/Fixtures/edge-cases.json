@@ -1,0 +1,33 @@
+[
+  {
+    "pid": 111,
+    "cwd": "/Users/x/proj",
+    "kind": "interactive",
+    "startedAt": 1788162444664,
+    "sessionId": "aaaaaaaa-1111",
+    "name": "no-status-session"
+  },
+  {
+    "pid": 222,
+    "cwd": "/Users/x/proj",
+    "kind": "interactive",
+    "startedAt": 1788162444664,
+    "sessionId": "bbbbbbbb-2222",
+    "name": "novel-status",
+    "status": "hyperventilating"
+  },
+  {
+    "id": "cccc3333",
+    "cwd": "/Users/x/bg",
+    "kind": "background",
+    "startedAt": 1787729499484,
+    "sessionId": "cccccccc-3333",
+    "name": "background blocked",
+    "state": "blocked"
+  },
+  {
+    "kind": "interactive",
+    "startedAt": 1788162444664,
+    "name": "no identity at all"
+  }
+]
