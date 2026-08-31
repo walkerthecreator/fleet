@@ -93,5 +93,7 @@ struct SessionStoreTests {
         let store = SessionStore(collectors: [])
         await store.refreshNow()
         #expect(store.sessions.isEmpty)
+        // "No agents running" would be a different, wrong claim.
+        #expect(store.lastError?.contains("No agent CLI found") == true)
     }
 }

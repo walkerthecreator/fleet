@@ -4,6 +4,8 @@ import SwiftUI
 
 struct SessionListView: View {
     let store: SessionStore
+    @State private var launchAtLogin = LoginItem.isEnabled
+    @State private var loginItemError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -70,11 +72,32 @@ struct SessionListView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 12) {
-            Button("Refresh") { store.refresh() }
-            Spacer()
-            Button("Quit") { NSApplication.shared.terminate(nil) }
-                .keyboardShortcut("q")
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Launch at login", isOn: $launchAtLogin)
+                .toggleStyle(.checkbox)
+                .onChange(of: launchAtLogin) { _, enabled in
+                    do {
+                        try LoginItem.setEnabled(enabled)
+                        loginItemError = nil
+                    } catch {
+                        // Revert, so the checkbox never claims something untrue.
+                        launchAtLogin = !enabled
+                        loginItemError = "Needs to be in /Applications first"
+                    }
+                }
+
+            if let loginItemError {
+                Text(loginItemError)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.orange)
+            }
+
+            HStack(spacing: 12) {
+                Button("Refresh") { store.refresh() }
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
+            }
         }
         .buttonStyle(.plain)
         .font(.system(size: 11))

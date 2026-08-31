@@ -80,6 +80,13 @@ public final class SessionStore {
     /// Runs one refresh and waits for it. `refresh()` is the coalesced,
     /// fire-and-forget wrapper around this.
     public func refreshNow() async {
+        // No collectors means no provider CLI was found. Say so: an empty list
+        // would read as "nothing is running", which is a different claim.
+        guard !collectors.isEmpty else {
+            lastError = "No agent CLI found (looked for `claude`)"
+            return
+        }
+
         var collected: [AgentSession] = []
         var failures: [String] = []
 
