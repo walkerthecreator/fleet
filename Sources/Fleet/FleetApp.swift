@@ -1,31 +1,33 @@
+import FleetKit
 import SwiftUI
 
-@main
 struct FleetApp: App {
+    @State private var store: SessionStore
+
+    init() {
+        // A missing CLI yields no collectors; the store surfaces that as an
+        // explicit error row rather than an indefinitely empty menu.
+        let collectors: [any SessionCollector] = ClaudeCollector.resolveExecutable()
+            .map { [ClaudeCollector(executable: $0)] } ?? []
+        let store = SessionStore(
+            collectors: collectors,
+            watching: FileManager.default.homeDirectoryForCurrentUser
+                .appending(path: ".claude/sessions")
+        )
+        _store = State(initialValue: store)
+
+        // Start at launch, not when the menu is first opened — otherwise the
+        // menu bar label would stay blank until someone clicked it, which is
+        // exactly backwards for an at-a-glance indicator.
+        store.start()
+    }
+
     var body: some Scene {
         MenuBarExtra {
-            SkeletonView()
+            SessionListView(store: store)
         } label: {
-            Image(systemName: "circle.dotted")
+            MenuBarLabel(sessions: store.sessions, hasError: store.lastError != nil)
         }
         .menuBarExtraStyle(.window)
-    }
-}
-
-/// Phase 0 placeholder. Exists only to prove that a SwiftPM-built SwiftUI app
-/// behaves as a bundled LSUIElement agent app; replaced in phase 2.
-struct SkeletonView: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("fleet").font(.headline)
-            Text("Walking skeleton — no collectors yet.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Divider()
-            Button("Quit fleet") { NSApplication.shared.terminate(nil) }
-                .keyboardShortcut("q")
-        }
-        .padding(12)
-        .frame(width: 260, alignment: .leading)
     }
 }
