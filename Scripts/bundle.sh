@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Build the executable and wrap it in a minimal .app bundle.
+# Deliberately no .xcodeproj — everything here is CLI-driven.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+APP_NAME="fleet"
+BUNDLE_ID="com.walkerthecreator.fleet"
+VERSION="0.1.0"
+CONFIG="${CONFIG:-release}"
+APP="$ROOT/build/$APP_NAME.app"
+
+swift build -c "$CONFIG" --product Fleet
+BIN="$(swift build -c "$CONFIG" --show-bin-path)/Fleet"
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>$APP_NAME</string>
+    <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+    <key>CFBundleName</key><string>$APP_NAME</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>$VERSION</string>
+    <key>CFBundleVersion</key><string>$VERSION</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <!-- Agent app: menu bar only, no Dock icon, no main window. -->
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+
+# Ad-hoc signature. Enough for local use, and required for the bundle identity
+# that UNUserNotificationCenter needs later.
+codesign --force --sign - "$APP" >/dev/null 2>&1
+
+echo "built $APP"
