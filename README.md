@@ -65,6 +65,31 @@ readable in monochrome and for colour-blind users:
 | idle | `circle-check` | green |
 | unknown | `circle-dashed` | dim |
 
+## Clicking a session
+
+Clicking a row jumps to wherever that agent actually is.
+
+`fleet` resolves the session's pid to its controlling terminal (`/dev/ttysNNN`)
+and walks up the process tree to the owning `.app` — a Claude session's ancestry
+runs `claude → zsh → login → iTermServer → iTerm2`. No hardcoded list of
+terminals is needed to *identify* the app; only to focus a tab within one.
+
+| Terminal | Result |
+|---|---|
+| iTerm2, Terminal.app | the exact tab, matched on `tty` |
+| VS Code and others | the app is brought forward |
+| background sessions | no terminal exists, so the cwd is revealed in Finder |
+
+Right-click any row for "Reveal in Finder" and "Copy Path".
+
+Focusing a tab uses Apple Events, so macOS asks for Automation permission the
+first time. Note that the grant is tied to the app's code signature — rebuilding
+with an ad-hoc signature can make macOS ask again.
+
+```sh
+.build/release/Fleet --where   # what clicking each session would do
+```
+
 ## Seeing it without opening the menu
 
 ```sh

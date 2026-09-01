@@ -33,6 +33,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <!-- Agent app: menu bar only, no Dock icon, no main window. -->
     <key>LSUIElement</key><true/>
+    <!-- Required before macOS will allow Apple Events; shown in the
+         Automation permission prompt. -->
+    <key>NSAppleEventsUsageDescription</key>
+    <string>fleet focuses the terminal tab an agent is running in.</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>

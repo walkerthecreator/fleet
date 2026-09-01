@@ -7,7 +7,7 @@ struct SessionRow: View {
     @State private var isHovering = false
 
     var body: some View {
-        Button(action: reveal) {
+        Button(action: { Task { await activate() } }) {
             HStack(spacing: 10) {
                 GlyphView(
                     glyph: session.activity.glyph,
@@ -56,7 +56,16 @@ struct SessionRow: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
-        .help(session.cwd.map { "Reveal \($0.path) in Finder" } ?? session.title)
+        .help(helpText)
+        .contextMenu {
+            Button("Reveal in Finder", action: reveal)
+            if let path = session.cwd?.path {
+                Button("Copy Path") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(path, forType: .string)
+                }
+            }
+        }
     }
 
     private var isWaiting: Bool { session.activity == .waiting }
@@ -80,6 +89,29 @@ struct SessionRow: View {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(isWaiting ? Color.orange.opacity(0.09) : .clear)
             )
+    }
+
+    private var helpText: String {
+        session.pid == nil
+            ? "Background session — reveal \(session.displayPath) in Finder"
+            : "Go to this session's terminal"
+    }
+
+    /// Jump to wherever the agent actually lives. Interactive sessions have a
+    /// controlling terminal to focus; background ones have nowhere to go, so
+    /// they fall back to showing their working directory.
+    @MainActor
+    private func activate() async {
+        guard let pid = session.pid else {
+            reveal()
+            return
+        }
+        // Walking the process tree shells out a few times; keep it off the
+        // main thread so the click never stutters.
+        let location = await Task.detached { ProcessTree.location(forPID: pid) }.value
+        if SessionFocus.focus(location) == .noTarget {
+            reveal()
+        }
     }
 
     private func reveal() {
