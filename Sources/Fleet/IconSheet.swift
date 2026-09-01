@@ -3,20 +3,21 @@ import CoreGraphics
 import FleetKit
 import Foundation
 
-/// `fleet --icons out.png` renders every icon to a contact sheet.
+/// `fleet --icons out.png` renders every glyph to a contact sheet.
 ///
 /// Vector path parsing is the kind of thing that compiles, runs, produces a
 /// non-empty path, and still draws something subtly wrong — a mirrored arc, an
-/// inverted sweep. Looking at the pixels is the only real check.
+/// inverted sweep, a fill rule that swallows a subpath. Looking at the pixels is
+/// the only real check.
 enum IconSheet {
     static func render(to path: String) {
-        let icons = LucideIcon.allCases
+        let glyphs = Glyph.allCases
         // The sizes actually used, plus a large reference. Rendered at 2x, the
         // way a Retina display will draw them.
-        let sizes: [CGFloat] = [13, 15, 24, 48]
+        let sizes: [CGFloat] = [11, 15, 24, 48]
         let scale: CGFloat = 2
-        let cell: CGFloat = 88
-        let width = Int(cell * CGFloat(icons.count) * scale)
+        let cell: CGFloat = 80
+        let width = Int(cell * CGFloat(glyphs.count) * scale)
         let height = Int(cell * CGFloat(sizes.count) * scale)
 
         guard let context = CGContext(
@@ -36,21 +37,27 @@ enum IconSheet {
         context.scaleBy(x: scale, y: scale)
 
         context.setStrokeColor(CGColor(gray: 0, alpha: 1))
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
         context.setLineCap(.round)
         context.setLineJoin(.round)
 
-        for (row, icon) in sizes.enumerated() {
-            // The menu bar uses a slightly heavier stroke; mirror that here.
-            let strokeWidth = icon <= 15 ? 2.25 : LucideIcon.nominalStrokeWidth
-            context.setLineWidth(strokeWidth * icon / LucideIcon.viewBox)
-            for (column, lucide) in icons.enumerated() {
+        for (row, size) in sizes.enumerated() {
+            for (column, glyph) in glyphs.enumerated() {
                 context.saveGState()
                 context.translateBy(
-                    x: CGFloat(column) * cell + (cell - icon) / 2,
-                    y: CGFloat(row) * cell + (cell - icon) / 2
+                    x: CGFloat(column) * cell + (cell - size) / 2,
+                    y: CGFloat(row) * cell + (cell - size) / 2
                 )
-                context.addPath(lucide.cgPath(fittingSize: icon))
-                context.strokePath()
+                context.addPath(glyph.cgPath(fittingSize: size))
+                switch glyph.renderMode {
+                case .stroke(let nominal):
+                    // Mirror the menu bar's heavier weight at small sizes.
+                    let weight = size <= 15 ? 2.25 : nominal
+                    context.setLineWidth(weight * size / Glyph.viewBox)
+                    context.strokePath()
+                case .fill:
+                    context.fillPath()
+                }
                 context.restoreGState()
             }
         }
@@ -59,7 +66,8 @@ enum IconSheet {
         let bitmap = NSBitmapImageRep(cgImage: image)
         guard let data = bitmap.representation(using: .png, properties: [:]) else { return }
         try? data.write(to: URL(fileURLWithPath: path))
-        print("wrote \(path) — rows: \(sizes.map { "\(Int($0))px" }.joined(separator: ", "))")
-        print("columns: \(icons.map(\.rawValue).joined(separator: ", "))")
+        print("wrote \(path)")
+        print("rows: \(sizes.map { "\(Int($0))px" }.joined(separator: ", "))")
+        print("columns: \(glyphs.map(\.rawValue).joined(separator: ", "))")
     }
 }

@@ -23,8 +23,14 @@ public extension AgentSession {
             : cwd.path
     }
 
-    /// The line under the title: where it is, and what it is doing in the
-    /// provider's own words.
+    /// What it is doing, in the provider's own words.
+    var statusText: String? {
+        let text = detail ?? nativeStatus
+        guard let text, !text.isEmpty else { return nil }
+        return isBackground ? "\(text) · bg" : text
+    }
+
+    /// Flat one-line form, used by `--print`.
     var subtitle: String {
         [displayPath, detail ?? nativeStatus, isBackground ? "bg" : nil]
             .compactMap { $0 }

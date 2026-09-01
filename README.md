@@ -46,29 +46,40 @@ Requires macOS 14+ and Swift 6.
 
 ## Icons
 
-Icons are [Lucide](https://lucide.dev), drawn as vector paths — no font, no
-asset catalog, no image files. `Sources/FleetKit/Icons/SVGPath.swift` parses SVG
-path data at runtime, so adding an icon means pasting the elements out of its
-`.svg` into `LucideIcon.swift`.
+Icons are drawn as vector paths — no font, no asset catalog, no image files.
+`Sources/FleetKit/Icons/SVGPath.swift` parses SVG path data at runtime, so
+adding one means pasting the elements out of its `.svg` into `Glyph.swift`.
 
-Each agent state gets a distinct *shape* rather than just a distinct colour, so
-rows stay readable in monochrome and for colour-blind users:
+Because the parser takes arbitrary path data, sets mix freely: most glyphs are
+[Lucide](https://lucide.dev) (stroked), and the spinner is
+[Remix Icon](https://remixicon.com)'s `loader-3` (filled). `Glyph.renderMode`
+carries that difference.
 
-| State | Icon |
-|---|---|
-| waiting on you | `circle-alert`, amber |
-| working | `loader-circle` |
-| idle | `circle` |
-| unknown | `circle-dashed` |
+Each agent state gets a distinct *shape* as well as a colour, so rows stay
+readable in monochrome and for colour-blind users:
+
+| State | Icon | Colour |
+|---|---|---|
+| waiting on you | `circle-alert` + tinted row | amber |
+| working | `loader-3`, spinning | accent |
+| idle | `circle-check` | green |
+| unknown | `circle-dashed` | dim |
+
+## Seeing it without opening the menu
 
 ```sh
-.build/release/Fleet --icons sheet.png   # contact sheet at real render sizes
+.build/release/Fleet --preview out.png   # the whole dropdown, with sample data
+.build/release/Fleet --icons sheet.png     # every glyph, at real render sizes
 ```
 
-Vector path parsing compiles and runs happily while drawing something subtly
-wrong — a mirrored arc, an inverted sweep. That flag renders every icon at the
-sizes the app actually uses, because looking at the pixels is the only real
-check.
+`--preview` renders the dropdown headlessly via `ImageRenderer`, so layout work
+does not need someone to open the menu and describe what they see. `--icons`
+does the same for the glyph set: vector path parsing compiles and runs happily
+while drawing something subtly wrong — a mirrored arc, an inverted sweep — and
+looking at the pixels is the only real check.
+
+Note that `ImageRenderer` cannot draw AppKit-backed controls, which is one
+reason the footer's checkbox is a glyph rather than a system `Toggle`.
 
 ## How it works
 

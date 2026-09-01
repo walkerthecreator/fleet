@@ -15,6 +15,12 @@ enum Main {
             IconSheet.render(to: output)
             return
         }
+        if let index = CommandLine.arguments.firstIndex(of: "--preview") {
+            let output = CommandLine.arguments.indices.contains(index + 1)
+                ? CommandLine.arguments[index + 1] : "preview.png"
+            DropdownPreview.render(to: output)
+            return
+        }
         guard CommandLine.arguments.contains("--print") else {
             FleetApp.main()
             return

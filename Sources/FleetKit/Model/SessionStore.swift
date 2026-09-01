@@ -31,6 +31,14 @@ public final class SessionStore {
         self.safetyNetInterval = safetyNetInterval
     }
 
+    /// A store with fixed contents, for previews and snapshot rendering.
+    public static func preview(_ sessions: [AgentSession], error: String? = nil) -> SessionStore {
+        let store = SessionStore(collectors: [])
+        store.sessions = sessions.sortedForDisplay()
+        store.lastError = error
+        return store
+    }
+
     public func start() {
         guard !isStarted else { return }
         isStarted = true

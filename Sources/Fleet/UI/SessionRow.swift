@@ -8,50 +8,78 @@ struct SessionRow: View {
 
     var body: some View {
         Button(action: reveal) {
-            HStack(alignment: .top, spacing: 8) {
-                LucideIconView(icon: session.activity.icon, size: 13)
-                    .foregroundStyle(iconColor)
-                    .padding(.top, 1)
+            HStack(spacing: 10) {
+                GlyphView(
+                    glyph: session.activity.glyph,
+                    size: 15,
+                    animated: session.activity == .working
+                )
+                .foregroundStyle(accent)
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(session.title)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12.5, weight: isWaiting ? .semibold : .medium))
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    Text(session.subtitle)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+
+                    HStack(spacing: 4) {
+                        Text(session.displayPath)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                        if let status = session.statusText {
+                            Text("·").foregroundStyle(.quaternary)
+                            // The status is the point of the row, so it carries
+                            // the state colour while the path stays quiet.
+                            Text(status).foregroundStyle(accent)
+                        }
+                    }
+                    .font(.system(size: 10.5))
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 6)
 
                 Text(session.ageLabel)
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
-                    .padding(.top, 1)
+                    .monospacedDigit()
+
+                GlyphView(glyph: .chevronRight, size: 11)
+                    .foregroundStyle(.tertiary)
+                    .opacity(isHovering ? 1 : 0.25)
             }
-            .padding(.vertical, 5)
-            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
+            .padding(.horizontal, 10)
             .contentShape(.rect)
-            .background(
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(isHovering ? Color.primary.opacity(0.08) : .clear)
-            )
+            .background(background)
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
         .help(session.cwd.map { "Reveal \($0.path) in Finder" } ?? session.title)
     }
 
-    private var iconColor: Color {
+    private var isWaiting: Bool { session.activity == .waiting }
+
+    private var accent: Color {
         switch session.activity {
         case .waiting: .orange
-        case .working: .green
-        case .idle: .secondary
-        case .unknown: .secondary.opacity(0.5)
+        case .working: .accentColor
+        case .idle: .green
+        case .unknown: .secondary
         }
+    }
+
+    @ViewBuilder
+    private var background: some View {
+        RoundedRectangle(cornerRadius: 6)
+            .fill(isHovering ? Color.primary.opacity(0.07) : .clear)
+            // Blocked rows stay tinted even when not hovered, so the thing that
+            // needs you is visible without reading a word.
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(isWaiting ? Color.orange.opacity(0.09) : .clear)
+            )
     }
 
     private func reveal() {

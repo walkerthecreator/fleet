@@ -2,9 +2,9 @@
 
 ## Lucide
 
-The icon geometry in `Sources/FleetKit/Icons/LucideIcon.swift` is transcribed
+Most icon geometry in `Sources/FleetKit/Icons/Glyph.swift` is transcribed
 verbatim from [Lucide](https://lucide.dev) (`lucide-static` v1.39.0). No Lucide
-code is bundled — only the SVG path data for the six icons this app draws.
+code is bundled — only the SVG path data for the icons this app draws.
 
 ```
 ISC License
@@ -26,3 +26,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Some Lucide icons derive from [Feather](https://github.com/feathericons/feather)
 (MIT, © 2013-2023 Cole Bemis).
+
+## Remix Icon
+
+The `loader3` glyph in `Sources/FleetKit/Icons/Glyph.swift` is transcribed from
+[Remix Icon](https://remixicon.com) v4.9.1 (`loader-3-line`), which is licensed
+under Apache License 2.0. Remix icons are filled rather than stroked, which is
+why `Glyph.renderMode` exists.

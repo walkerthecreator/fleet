@@ -84,33 +84,54 @@ struct SVGPathTests {
     }
 }
 
-@Suite("Lucide icons")
-struct LucideIconTests {
+@Suite("Glyphs")
+struct GlyphTests {
 
-    @Test("Every icon produces a non-empty path inside the 24-unit grid",
-          arguments: LucideIcon.allCases)
-    func allIconsRender(icon: LucideIcon) {
-        let box = icon.cgPath().boundingBoxOfPath
+    @Test("Every glyph produces a non-empty path inside the 24-unit grid",
+          arguments: Glyph.allCases)
+    func allGlyphsRender(glyph: Glyph) {
+        let path = glyph.cgPath()
+        let box = path.boundingBoxOfPath
 
-        #expect(!icon.cgPath().isEmpty, "\(icon.rawValue) produced nothing")
-        #expect(box.minX >= -0.5 && box.maxX <= 24.5, "\(icon.rawValue) overflows horizontally")
-        #expect(box.minY >= -0.5 && box.maxY <= 24.5, "\(icon.rawValue) overflows vertically")
-        // Every one of these icons is a roughly full-bleed circle or triangle.
-        #expect(box.width > 15 && box.height > 15, "\(icon.rawValue) is suspiciously small")
+        #expect(!path.isEmpty, "\(glyph.rawValue) produced nothing")
+        #expect(box.minX >= -0.5 && box.maxX <= 24.5, "\(glyph.rawValue) overflows horizontally")
+        #expect(box.minY >= -0.5 && box.maxY <= 24.5, "\(glyph.rawValue) overflows vertically")
+    }
+
+    /// The status glyphs sit side by side in the menu, so they must agree on
+    /// size — one drawn noticeably smaller would read as misaligned.
+    @Test("Status glyphs are consistently full-bleed",
+          arguments: [Glyph.circleAlert, .circleCheck, .circle, .circleDashed, .loader3])
+    func statusGlyphsShareSize(glyph: Glyph) {
+        let box = glyph.cgPath().boundingBoxOfPath
+        #expect(box.width >= 17 && box.width <= 21, "\(glyph.rawValue) width \(box.width)")
+        #expect(box.height >= 17 && box.height <= 21, "\(glyph.rawValue) height \(box.height)")
+    }
+
+    /// Remix draws solid shapes where Lucide draws outlines. Stroking a Remix
+    /// glyph would double every edge, so the render mode has to follow the set.
+    @Test("Render mode follows the source icon set")
+    func renderModeMatchesSource() {
+        #expect(Glyph.loader3.source == .remix)
+        #expect(Glyph.loader3.renderMode == .fill)
+
+        for glyph in Glyph.allCases where glyph.source == .lucide {
+            #expect(glyph.renderMode == .stroke(width: 2), "\(glyph.rawValue) should be stroked")
+        }
     }
 
     @Test("Scaling preserves proportions")
     func scaling() {
-        let box = LucideIcon.circle.cgPath(fittingSize: 48).boundingBoxOfPath
-        // circle(12,12,r10) at 2x → spans 4…44.
+        let box = Glyph.circle.cgPath(fittingSize: 48).boundingBoxOfPath
+        // circle(12,12,r10) at 2x -> spans 4...44.
         expectClose(box.minX, 4, "minX")
         expectClose(box.width, 40, "width")
     }
 
-    @Test("Each activity maps to a visually distinct icon")
-    func activityIconsAreDistinct() {
+    @Test("Each activity maps to a visually distinct glyph")
+    func activityGlyphsAreDistinct() {
         let activities: [AgentSession.Activity] = [.waiting, .working, .idle, .unknown]
-        let icons = activities.map(\.icon)
-        #expect(Set(icons.map(\.rawValue)).count == 4, "two states share an icon")
+        let glyphs = activities.map(\.glyph)
+        #expect(Set(glyphs.map(\.rawValue)).count == 4, "two states share a glyph")
     }
 }
