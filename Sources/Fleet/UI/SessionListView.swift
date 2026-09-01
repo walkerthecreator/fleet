@@ -27,11 +27,14 @@ struct SessionListView: View {
             // transient CLI failure should not look like "nothing is running".
             if let error = store.lastError {
                 Divider().padding(.vertical, 4)
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.orange)
-                    .lineLimit(2)
-                    .padding(.horizontal, 12)
+                HStack(alignment: .top, spacing: 5) {
+                    LucideIconView(icon: .triangleAlert, size: 11)
+                    Text(error)
+                }
+                .font(.system(size: 10))
+                .foregroundStyle(.orange)
+                .lineLimit(2)
+                .padding(.horizontal, 12)
             }
 
             Divider().padding(.vertical, 4)

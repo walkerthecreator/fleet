@@ -11,8 +11,10 @@ struct MenuBarLabel: View {
     let hasError: Bool
 
     var body: some View {
-        HStack(spacing: 2) {
-            Image(systemName: symbol)
+        HStack(spacing: 3) {
+            // Slightly heavier than Lucide's default: at menu bar size a 2-unit
+            // stroke reads thinner than the system glyphs sitting beside it.
+            LucideIconView(icon: icon, size: 15, strokeWidth: 2.25)
             if let count { Text("\(count)").font(.system(size: 11, weight: .semibold)) }
         }
         .foregroundStyle(tint)
@@ -21,11 +23,11 @@ struct MenuBarLabel: View {
     private var waiting: Int { sessions.waitingCount }
     private var working: Int { sessions.workingCount }
 
-    private var symbol: String {
-        if hasError && sessions.isEmpty { return "exclamationmark.triangle.fill" }
-        if waiting > 0 { return "exclamationmark.circle.fill" }
-        if working > 0 { return "circle.lefthalf.filled" }
-        return "circle.dotted"
+    private var icon: LucideIcon {
+        if hasError && sessions.isEmpty { return .triangleAlert }
+        if waiting > 0 { return .circleAlert }
+        if working > 0 { return .loaderCircle }
+        return .circle
     }
 
     private var count: Int? {

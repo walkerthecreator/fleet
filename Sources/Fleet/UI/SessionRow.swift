@@ -9,10 +9,9 @@ struct SessionRow: View {
     var body: some View {
         Button(action: reveal) {
             HStack(alignment: .top, spacing: 8) {
-                Circle()
-                    .fill(dotColor)
-                    .frame(width: 7, height: 7)
-                    .padding(.top, 4)
+                LucideIconView(icon: session.activity.icon, size: 13)
+                    .foregroundStyle(iconColor)
+                    .padding(.top, 1)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(session.title)
@@ -46,7 +45,7 @@ struct SessionRow: View {
         .help(session.cwd.map { "Reveal \($0.path) in Finder" } ?? session.title)
     }
 
-    private var dotColor: Color {
+    private var iconColor: Color {
         switch session.activity {
         case .waiting: .orange
         case .working: .green

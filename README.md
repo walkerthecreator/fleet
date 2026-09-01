@@ -44,6 +44,32 @@ item for an app in `/Applications` — so use `install.sh` if you want it.
 
 Requires macOS 14+ and Swift 6.
 
+## Icons
+
+Icons are [Lucide](https://lucide.dev), drawn as vector paths — no font, no
+asset catalog, no image files. `Sources/FleetKit/Icons/SVGPath.swift` parses SVG
+path data at runtime, so adding an icon means pasting the elements out of its
+`.svg` into `LucideIcon.swift`.
+
+Each agent state gets a distinct *shape* rather than just a distinct colour, so
+rows stay readable in monochrome and for colour-blind users:
+
+| State | Icon |
+|---|---|
+| waiting on you | `circle-alert`, amber |
+| working | `loader-circle` |
+| idle | `circle` |
+| unknown | `circle-dashed` |
+
+```sh
+.build/release/Fleet --icons sheet.png   # contact sheet at real render sizes
+```
+
+Vector path parsing compiles and runs happily while drawing something subtly
+wrong — a mirrored arc, an inverted sweep. That flag renders every icon at the
+sizes the app actually uses, because looking at the pixels is the only real
+check.
+
 ## How it works
 
 Claude Code ships an official machine-readable listing:

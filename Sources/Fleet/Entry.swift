@@ -9,6 +9,12 @@ import Foundation
 @main
 enum Main {
     static func main() {
+        if let index = CommandLine.arguments.firstIndex(of: "--icons") {
+            let output = CommandLine.arguments.indices.contains(index + 1)
+                ? CommandLine.arguments[index + 1] : "icons.png"
+            IconSheet.render(to: output)
+            return
+        }
         guard CommandLine.arguments.contains("--print") else {
             FleetApp.main()
             return
