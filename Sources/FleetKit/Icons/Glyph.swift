@@ -17,6 +17,8 @@ public enum Glyph: String, CaseIterable, Sendable {
     case chevronRight
     case square
     case squareCheck
+    case settings
+    case refreshCw
     /// Remix Icon's `loader-3` — two opposing crescents, filled.
     case loader3
 
@@ -91,6 +93,22 @@ public enum Glyph: String, CaseIterable, Sendable {
             ]
         case .chevronRight:
             [.path("m9 18 6-6-6-6")]
+        case .settings:
+            [
+                .path("M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 "
+                      + "2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 "
+                      + "4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 "
+                      + "0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 "
+                      + "2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"),
+                .circle(x: 12, y: 12, r: 3),
+            ]
+        case .refreshCw:
+            [
+                .path("M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"),
+                .path("M21 3v5h-5"),
+                .path("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
+                .path("M8 16H3v5"),
+            ]
         case .square:
             [.roundedRect(x: 3, y: 3, w: 18, h: 18, r: 2)]
         case .squareCheck:

@@ -23,7 +23,8 @@ struct SessionListView: View {
 
             // Shown alongside the last good list rather than replacing it: a
             // transient CLI failure should not look like "nothing is running".
-            if let error = store.lastError {
+            // A collector failure outranks a login-item complaint.
+            if let error = store.lastError ?? loginItemError {
                 Divider().padding(.vertical, 4)
                 HStack(alignment: .top, spacing: 5) {
                     GlyphView(glyph: .triangleAlert, size: 11)
@@ -40,18 +41,6 @@ struct SessionListView: View {
         }
         .padding(.vertical, 8)
         .frame(width: 344)
-    }
-
-    private func toggleLaunchAtLogin() {
-        let enabled = !launchAtLogin
-        do {
-            try LoginItem.setEnabled(enabled)
-            launchAtLogin = enabled
-            loginItemError = nil
-        } catch {
-            // Leave the box unchecked, so it never claims something untrue.
-            loginItemError = "Move fleet to /Applications first"
-        }
     }
 
     /// Above this many rows the list scrolls instead of growing.
@@ -94,42 +83,54 @@ struct SessionListView: View {
             .padding(.vertical, 18)
     }
 
+    /// One compact row. Launch-at-login is set-once configuration, so it lives
+    /// behind the gear rather than taking a full row beside the actions you
+    /// actually reach for.
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            // `.buttonStyle(.plain)` must not reach this Toggle — applied to a
-            // checkbox it renders as a "prohibited" badge instead of a box.
-            // Drawn as a glyph rather than an AppKit checkbox: it matches
-            // the rest of the UI, and AppKit-backed controls render as a
-            // placeholder badge under ImageRenderer, which would make
-            // `fleet --preview` lie about the footer.
-            Button(action: toggleLaunchAtLogin) {
-                HStack(spacing: 6) {
-                    GlyphView(glyph: launchAtLogin ? .squareCheck : .square, size: 13)
-                        .foregroundStyle(launchAtLogin ? Color.accentColor : .secondary)
-                    Text("Launch at login")
+        HStack(spacing: 10) {
+            Button(action: { store.refresh() }) {
+                HStack(spacing: 5) {
+                    GlyphView(glyph: .refreshCw, size: 11)
+                    Text("Refresh")
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
 
-            if let loginItemError {
-                Text(loginItemError)
-                    .font(.system(size: 10))
-                    .foregroundStyle(.orange)
-            }
+            Spacer()
 
-            HStack(spacing: 12) {
-                Button("Refresh") { store.refresh() }
-                Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }
-                    .keyboardShortcut("q")
+            Menu {
+                // Inside a menu this draws as a native checked item, which
+                // sidesteps the AppKit checkbox that looked out of place in the
+                // panel itself.
+                Toggle("Launch at login", isOn: Binding(
+                    get: { launchAtLogin },
+                    set: { setLaunchAtLogin($0) }
+                ))
+            } label: {
+                GlyphView(glyph: .settings, size: 13)
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Settings")
+
+            Button("Quit") { NSApplication.shared.terminate(nil) }
+                .keyboardShortcut("q")
         }
+        .buttonStyle(.plain)
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            try LoginItem.setEnabled(enabled)
+            launchAtLogin = enabled
+            loginItemError = nil
+        } catch {
+            // Leave it unchanged, so the menu never claims something untrue.
+            loginItemError = "Move fleet to /Applications to launch at login"
+        }
     }
 }
