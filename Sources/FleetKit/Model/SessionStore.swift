@@ -36,6 +36,7 @@ public final class SessionStore {
         let store = SessionStore(collectors: [])
         store.sessions = sessions.sortedForDisplay()
         store.lastError = error
+        store.lastUpdated = Date()
         return store
     }
 

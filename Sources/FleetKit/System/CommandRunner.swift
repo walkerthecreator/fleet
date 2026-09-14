@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 public struct CommandOutput: Sendable {
@@ -43,33 +44,58 @@ public enum CommandRunner {
         process.standardError = errPipe
         process.standardInput = FileHandle.nullDevice
 
+        let completion = DispatchGroup()
+        let exited = DispatchGroup()
+        completion.enter()
+        exited.enter()
+        process.terminationHandler = { _ in
+            exited.leave()
+            completion.leave()
+        }
+
         do {
             try process.run()
         } catch {
             throw CommandFailure.launchFailed(error.localizedDescription)
         }
 
-        // Drain both pipes concurrently. Reading one to EOF before the other can
-        // deadlock: the child blocks writing to the pipe we are not reading.
+        let deadline = DispatchTime.now() + timeout
+        // DispatchIO drains both streams without blocking a thread on EOF. Its
+        // reads can be stopped even if a descendant keeps a pipe open.
         let out = Box(Data()), err = Box(Data())
-        let group = DispatchGroup()
-        let queue = DispatchQueue(label: "sh.fleet.command", attributes: .concurrent)
+        let readError = Box<Int32?>(nil)
+        let queue = DispatchQueue(label: "sh.fleet.command")
+        var readers: [DispatchIO] = []
+        defer { readers.forEach { $0.close(flags: .stop) } }
         for (handle, box) in [(outPipe.fileHandleForReading, out),
                               (errPipe.fileHandleForReading, err)] {
-            group.enter()
-            queue.async {
-                box.set(handle.readDataToEndOfFile())
-                group.leave()
+            let reader = DispatchIO(type: .stream, fileDescriptor: handle.fileDescriptor,
+                                    queue: queue) { _ in
+                try? handle.close()
+            }
+            readers.append(reader)
+            completion.enter()
+            reader.read(offset: 0, length: Int.max, queue: queue) { done, data, error in
+                if let data { box.update { $0.append(contentsOf: data) } }
+                if error != 0 { readError.update { if $0 == nil { $0 = error } } }
+                if done { completion.leave() }
             }
         }
 
-        if group.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            _ = group.wait(timeout: .now() + 2)
-            process.waitUntilExit()
+        if completion.wait(timeout: deadline) == .timedOut {
+            if process.isRunning {
+                process.terminate()
+                if exited.wait(timeout: .now() + 2) == .timedOut, process.isRunning {
+                    kill(process.processIdentifier, SIGKILL)
+                }
+            }
+            // Foundation reaps the child asynchronously. Never wait without a
+            // deadline, including after SIGKILL or when only pipes remain open.
             throw CommandFailure.timedOut(after: timeout)
         }
-        process.waitUntilExit()
+        if let error = readError.get() {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(error))
+        }
 
         return CommandOutput(
             stdout: out.get(),
@@ -85,6 +111,10 @@ private final class Box<T>: @unchecked Sendable {
     private let lock = NSLock()
     private var value: T
     init(_ value: T) { self.value = value }
-    func set(_ newValue: T) { lock.lock(); value = newValue; lock.unlock() }
+    func update(_ body: (inout T) -> Void) {
+        lock.lock()
+        defer { lock.unlock() }
+        body(&value)
+    }
     func get() -> T { lock.lock(); defer { lock.unlock() }; return value }
 }

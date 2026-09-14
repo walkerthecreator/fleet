@@ -66,6 +66,10 @@ struct SessionListView: View {
     }
 
     private var summary: String {
+        if store.sessions.isEmpty {
+            if store.lastError != nil { return "Unavailable" }
+            if store.lastUpdated == nil { return "Loading…" }
+        }
         let waiting = store.sessions.waitingCount
         let working = store.sessions.workingCount
         var parts: [String] = []
@@ -76,11 +80,17 @@ struct SessionListView: View {
     }
 
     private var emptyState: some View {
-        Text("No agents running")
+        Text(emptyStateText)
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, 18)
+    }
+
+    private var emptyStateText: String {
+        if store.lastError != nil { return "Unable to load sessions" }
+        if store.lastUpdated == nil { return "Loading sessions…" }
+        return "No agents running"
     }
 
     /// One compact row. Launch-at-login is set-once configuration, so it lives

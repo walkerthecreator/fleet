@@ -27,13 +27,18 @@ public enum SessionFocus {
         }
 
         if let tty = location.tty, let script = script(appName: appName, tty: tty) {
-            if let error = runAppleScript(script) {
+            switch runAppleScript(script) {
+            case .matched:
+                return .focusedTab(app: appName)
+            case .notFound:
+                activate(bundle)
+                return .activatedApp(appName)
+            case .failed(let error):
                 // Automation may be denied, or the tab may have closed. Falling
                 // back to activation still gets the user most of the way there.
                 activate(bundle)
                 return .failed(error)
             }
-            return .focusedTab(app: appName)
         }
 
         activate(bundle)
@@ -97,14 +102,27 @@ public enum SessionFocus {
 
     // MARK: - Execution
 
-    /// Returns an error message, or nil on success.
+    private enum ScriptResult {
+        case matched
+        case notFound
+        case failed(String)
+    }
+
     @MainActor
-    private static func runAppleScript(_ source: String) -> String? {
+    private static func runAppleScript(_ source: String) -> ScriptResult {
         var error: NSDictionary?
-        let script = NSAppleScript(source: source)
-        script?.executeAndReturnError(&error)
-        guard let error else { return nil }
-        return error[NSAppleScript.errorMessage] as? String ?? "AppleScript failed"
+        guard let script = NSAppleScript(source: source), script.compileAndReturnError(&error) else {
+            return .failed(error?[NSAppleScript.errorMessage] as? String ?? "Could not compile AppleScript")
+        }
+        let result = script.executeAndReturnError(&error)
+        if let error {
+            return .failed(error[NSAppleScript.errorMessage] as? String ?? "AppleScript failed")
+        }
+        switch result.stringValue {
+        case "ok": return .matched
+        case "not found": return .notFound
+        default: return .failed("Unexpected response while focusing terminal tab")
+        }
     }
 
     @MainActor
