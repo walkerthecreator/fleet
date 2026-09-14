@@ -1,0 +1,748 @@
+/* ── tokens ─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* The page is black and white. The only colour on it is inside the app. */
+  --bg: #ffffff;
+  --bg-2: #f6f6f6;
+  --ink: #101010;
+  --ink-2: #3d3d3d;
+  --muted: #6e6e6e;
+  --line: #e4e4e4;
+  --line-2: #efefef;
+  --thumb: #dcdcdc;
+  --thumb-hover: #bdbdbd;
+
+  /* Agent states, used on the app's own glyphs and nowhere else. */
+  --s-wait: #c2680e;
+  --s-work: #1b62d6;
+  --s-idle: #12794a;
+
+  --sans: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --nav-h: 56px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0c0c;
+    --bg-2: #161616;
+    --ink: #f2f2f2;
+    --ink-2: #c9c9c9;
+    --muted: #949494;
+    --line: #272727;
+    --line-2: #1b1b1b;
+    --thumb: #2f2f2f;
+    --thumb-hover: #464646;
+
+    --s-wait: #e39a4b;
+    --s-work: #6fa0f5;
+    --s-idle: #4cb57f;
+  }
+}
+
+/* ── base ───────────────────────────────────────────────────────────────── */
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.028em; line-height: 1.06; }
+p { margin: 0; }
+a { color: inherit; }
+code { font-family: var(--mono); font-size: 0.88em; color: var(--ink-2); }
+
+/* A quiet scrollbar in the page's own greys: a rounded thumb inset from the
+   track by a transparent border, nothing else. */
+* { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--thumb);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover { background-color: var(--thumb-hover); }
+
+/* The page is monochrome, so focus is a ring in the ink colour, offset far
+   enough to read against the dark buttons. The outline follows each element's
+   own border-radius, so nothing here changes a shape. */
+:where(a, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Only the skip link's target, which is focused by script rather than by tab. */
+main:focus { outline: none; }
+
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.16s var(--ease);
+}
+
+.skip:focus { transform: none; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.g { display: inline-block; vertical-align: -0.12em; flex: none; }
+
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 28px; }
+
+/* Grid and flex children default to min-width:auto, which lets a long command
+   or an unbreakable path push the whole page wider than the screen. */
+.hero > *, .statement > *, .features > *, .how > *, .install-in, .code, .state {
+  min-width: 0;
+}
+
+@media (max-width: 520px) { .wrap { padding-inline: 20px; } }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── nav ────────────────────────────────────────────────────────────────── */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-in {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.nav-mark { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+
+.nav-links { display: flex; gap: 24px; margin-left: auto; font-size: 14.5px; }
+.nav-links a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.is-here { color: var(--ink); }
+
+.nav-gh { display: inline-flex; color: var(--muted); transition: color 0.15s; }
+.nav-gh:hover { color: var(--ink); }
+
+@media (max-width: 560px) {
+  .nav-in { gap: 16px; padding-inline: 20px; }
+  .nav-links { gap: 16px; font-size: 13.5px; }
+  .nav-links a[href="#states"] { display: none; }
+}
+
+/* ── hero ───────────────────────────────────────────────────────────────── */
+
+.hero { padding-top: 80px; padding-bottom: 96px; }
+.hero-copy { max-width: 660px; }
+
+h1 {
+  margin: 18px 0 22px;
+  font-size: clamp(40px, 5.4vw, 62px);
+  letter-spacing: -0.038em;
+  line-height: 1;
+}
+
+.lead { max-width: 52ch; color: var(--ink-2); font-size: 18px; }
+
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { opacity: 0.82; }
+
+.btn-ghost { border-color: var(--line); color: var(--ink); }
+.btn-ghost:hover { background: var(--bg-2); border-color: var(--muted); }
+
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.specs li + li::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin-right: 22px;
+  background: var(--line);
+  vertical-align: -1px;
+}
+
+/* ── the machine ───────────────────────────────────────────────────────── */
+
+/* Proportions follow devices.css's MacBook Pro, itself measured off the real
+   thing: a hairline of aluminium around the glass drawn as an inset ring, a
+   chin deeper than the top bezel, and a base a fifth wider than the lid,
+   showing only its front edge and the recess you open it by. The desktop
+   inside is scaled up from life so the menu it exists to show stays legible. */
+.mac {
+  width: min(calc(100vw - 40px), 1240px);
+  margin-left: calc(50% - min(50vw - 20px, 620px));
+  margin-top: 60px;
+}
+
+.mac-lid {
+  width: 86.2%;
+  margin-inline: auto;
+  padding: 1.5% 1.5% 4.4%;
+  border-radius: 26px;
+  background: #0d0d0f;
+  box-shadow: inset 0 0 0 2px #c3c4c8, 0 34px 60px -46px rgba(0, 0, 0, 0.6);
+}
+
+.mac-screen {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 10.4;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #3c3c41;
+}
+
+/* Everything on the desktop is sized in em off this, so the whole screen
+   scales as one instead of breaking apart at each width. */
+.desk {
+  position: absolute;
+  inset: 0;
+  font-size: clamp(6px, 1.34cqw, 13.5px);
+  line-height: 1.45;
+}
+
+.mac-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 5;
+  width: 9.6em;
+  height: 2.1em;
+  transform: translateX(-50%);
+  border-radius: 0 0 0.8em 0.8em;
+  background: #0d0d0f;
+}
+
+.mac-deck {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  margin: -1px auto 0;
+  border-radius: 0 0 13px 13px;
+  background: #dbdbdf;
+  box-shadow: inset 0 2px 0 #b6b6bb;
+}
+
+.mac-deck::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 0 0 13px 13px;
+  background: #b6b6bb;
+}
+
+.mac-lip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13%;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 0 0 9px 9px;
+  background: #c1c1c6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mac-lid { box-shadow: inset 0 0 0 2px #8f9095, 0 34px 60px -46px rgba(0, 0, 0, 0.9); }
+  .mac-deck { background: #a4a5aa; box-shadow: inset 0 2px 0 #77787d; }
+  .mac-deck::after { background: #77787d; }
+  .mac-lip { background: #8a8b90; }
+}
+
+.mac figcaption {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* the menu bar the dropdown hangs from */
+
+.mb {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  /* Height is kept at 2.1 desktop-em so the bar and the notch match exactly;
+     it is divided by this element's own scale because em resolves locally. */
+  height: calc(2.1em / 0.8);
+  padding-inline: 1.35em;
+  background: rgba(10, 10, 12, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.8em;
+}
+
+/* Menu titles are spaced wider than the status items on the right, the way
+   macOS spaces them. */
+.mb > * + * { margin-left: 1.25em; }
+.mb-app { font-weight: 700; }
+.mb-menu { color: rgba(255, 255, 255, 0.88); }
+.mb-gap { flex: 1; margin-left: 0 !important; }
+
+.mb-ico { width: 1.2em; height: 1.2em; color: rgba(255, 255, 255, 0.9); }
+.mb-ico + .mb-ico { margin-left: 0.95em; }
+.mb-batt { width: 2em; height: 0.95em; }
+
+.mb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15em 0.5em;
+  border-radius: 0.4em;
+  background: rgba(255, 255, 255, 0.18);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-badge .g { width: 0.7em; height: 0.7em; color: #ffb765; }
+.mb-badge.is-bumping { animation: bump 0.45s var(--ease); }
+
+@keyframes bump {
+  40% { transform: translateY(-0.15em) scale(1.08); }
+  100% { transform: none; }
+}
+
+.mb-clock { font-variant-numeric: tabular-nums; }
+
+/* the terminals the sessions are running in */
+
+.win {
+  position: absolute;
+  z-index: 2;
+  top: 5.4em;
+  left: 3em;
+  width: 65em;
+  height: 40em;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.65em;
+  overflow: hidden;
+  background: #1b1b1d;
+  box-shadow: 0 1.4em 2.6em -1em rgba(0, 0, 0, 0.55);
+  font-family: var(--mono);
+}
+
+.win-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 1.9em;
+  padding-inline: 0.8em;
+  background: #262628;
+}
+
+.win-head .dot { width: 0.62em; height: 0.62em; border-radius: 50%; background: #ff5f57; }
+.win-head .dot:nth-child(2) { background: #febc2e; }
+.win-head .dot:nth-child(3) { background: #28c840; }
+
+.win-title {
+  margin-inline: auto;
+  padding-right: 2.2em;
+  font-size: 0.76em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.win-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.42em;
+  padding: 0.9em 1.1em 1.1em;
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.win-body .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-body .dimmed { color: rgba(255, 255, 255, 0.42); }
+.win-body i { font-style: normal; color: rgba(255, 255, 255, 0.35); }
+.win-body b { font-weight: 500; }
+.caret { color: rgba(255, 255, 255, 0.7); animation: blink 1.1s steps(1) infinite; }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ── the dropdown ───────────────────────────────────────────────────────── */
+
+.panel {
+  /* Fixed light chrome: this is a macOS menu, not part of the page's theme.
+     Sizing is in em off this one value, so the whole menu scales together. */
+  --p-bg: #ffffff;
+  --p-ink: #1d1d1f;
+  --p-sub: #86868b;
+  --p-line: #e6e6e8;
+  --p-tint: #fbeedd;
+  --p-wait: #c2680e;
+  --p-work: #1b62d6;
+  --p-idle: #12794a;
+
+  position: absolute;
+  top: 2.55em;
+  right: 1.5em;
+  z-index: 6;
+  width: 27.5em;
+  padding-block: 0.6em;
+  border-radius: 0.85em;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  box-shadow: 0 1.6em 3.4em -1em rgba(0, 0, 0, 0.5);
+}
+
+.panel-head { display: flex; align-items: baseline; padding: 0.2em 1.15em 0.6em; }
+.panel-title { font-size: 1.02em; font-weight: 600; letter-spacing: -0.01em; }
+.panel-summary { margin-left: auto; font-size: 0.85em; color: var(--p-sub); }
+
+.rows { position: relative; padding-inline: 0.5em; }
+
+.row {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto 0.8em;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 3.5em;
+  padding: 0.55em 0.75em;
+  margin-bottom: 0.15em;
+  border-radius: 0.5em;
+  transition: background 0.35s var(--ease);
+}
+
+/* Once the layout is driven by script, rows are placed by transform so a
+   re-sort can be watched instead of just happening. */
+.rows.is-live { padding-inline: 0; }
+.rows.is-live .row {
+  position: absolute;
+  left: 0.5em;
+  right: 0.5em;
+  margin: 0;
+  transform: translateY(var(--y, 0));
+  transition: transform 0.62s var(--ease), background 0.4s var(--ease);
+}
+
+.row[data-state="waiting"] { background: var(--p-tint); }
+
+.meta { min-width: 0; display: block; }
+
+.r-title {
+  display: block;
+  font-size: 1.02em;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-state="waiting"] .r-title { font-weight: 600; }
+
+.r-sub { display: flex; align-items: center; gap: 0.35em; margin-top: 0.15em; font-size: 0.82em; white-space: nowrap; }
+
+/* Which agent CLI the session came from. Quiet by default — it matters when you
+   run more than one, and should not compete with the status. */
+.r-tag {
+  flex: none;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--p-line);
+  border-radius: 0.35em;
+  color: var(--p-sub);
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+}
+.r-path { color: var(--p-sub); overflow: hidden; text-overflow: ellipsis; }
+.r-dot { color: #c9c9cc; }
+.r-status { flex: none; }
+.r-age { font-family: var(--mono); font-size: 0.78em; color: var(--p-sub); font-variant-numeric: tabular-nums; }
+.chev { color: #b9b9bd; }
+
+/* One colour per state, on the glyph and on the provider's own word. */
+.panel [data-state="waiting"] .ico, .panel [data-state="waiting"] .r-status { color: var(--p-wait); }
+.panel [data-state="working"] .ico, .panel [data-state="working"] .r-status { color: var(--p-work); }
+.panel [data-state="idle"] .ico, .panel [data-state="idle"] .r-status { color: var(--p-idle); }
+
+[data-state="working"] .ico { animation: spin 1.1s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  margin-top: 0.5em;
+  padding: 0.6em 1.15em 0.1em;
+  border-top: 1px solid var(--p-line);
+  font-size: 0.85em;
+  color: var(--p-sub);
+}
+
+.foot-btn { display: inline-flex; align-items: center; gap: 0.4em; }
+
+@media (max-width: 860px) {
+  .mac { width: 100%; margin-left: 0; margin-top: 44px; }
+  .mac-lid { width: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .mac-screen { aspect-ratio: auto; border-radius: 0; background: none; overflow: visible; }
+  .mac-notch, .mac-deck { display: none; }
+  .desk { position: static; display: flex; flex-direction: column; font-size: 12.5px; }
+  .mb { order: 1; }
+  .panel { order: 2; }
+  .win { order: 3; }
+  .mb { position: static; border-radius: 0.5em 0.5em 0 0; background: #17171a; backdrop-filter: none; }
+  .mb-menu, .mb-batt { display: none; }
+  .panel { position: static; width: 100%; margin-top: 0.7em; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+  .win { position: static; margin-top: 1.4em; width: 100%; height: auto; }
+  .mac figcaption { text-align: left; margin-top: 20px; }
+}
+
+/* ── statement ──────────────────────────────────────────────────────────── */
+
+.statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: end;
+  padding-block: 88px;
+  border-top: 1px solid var(--line);
+}
+
+.statement h2 { font-size: clamp(30px, 4.1vw, 48px); letter-spacing: -0.035em; }
+.statement p { color: var(--ink-2); max-width: 46ch; }
+
+@media (max-width: 840px) {
+  .statement { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 64px; }
+}
+
+/* ── states ─────────────────────────────────────────────────────────────── */
+
+.states { padding-block: 88px; border-top: 1px solid var(--line); }
+
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.state { background: var(--bg); padding: 26px 24px 30px; }
+.state h3 { margin: 16px 0 8px; font-size: 17px; letter-spacing: -0.015em; }
+.state p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.state[data-state="waiting"] .g { color: var(--s-wait); }
+.state[data-state="working"] .g { color: var(--s-work); }
+.state[data-state="idle"] .g { color: var(--s-idle); }
+.state[data-state="unknown"] .g { color: var(--muted); }
+
+.note { margin-top: 20px; font-size: 14px; color: var(--muted); }
+
+@media (max-width: 880px) { .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .state-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── features ───────────────────────────────────────────────────────────── */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  padding-block: 88px;
+  border-top: 1px solid var(--line);
+}
+
+.num { display: block; margin-bottom: 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.feature h3 { font-size: 22px; letter-spacing: -0.022em; margin-bottom: 12px; }
+.feature p { font-size: 15px; color: var(--muted); line-height: 1.62; }
+
+@media (max-width: 880px) { .features { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 64px; } }
+
+/* ── how it works ───────────────────────────────────────────────────────── */
+
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+  padding-block: 88px;
+  border-top: 1px solid var(--line);
+}
+
+.how h2 { margin: 16px 0 20px; font-size: clamp(26px, 3.2vw, 38px); }
+.how-copy p + p { margin-top: 16px; }
+.how-copy p:not(.eyebrow) { color: var(--ink-2); font-size: 16px; }
+.how-code { padding-top: 44px; }
+
+.code {
+  position: relative;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.code-line { display: flex; gap: 9px; white-space: pre; }
+.cmd { color: var(--ink-2); }
+.code .p { color: var(--muted); user-select: none; }
+.code .c { margin-left: auto; padding-left: 24px; color: var(--muted); }
+.code-cap { margin: 26px 0 12px; font-size: 13.5px; color: var(--muted); }
+
+@media (max-width: 880px) {
+  .how { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 64px; }
+  .how-code { padding-top: 0; }
+  .code .c { display: none; }
+}
+
+/* ── install ────────────────────────────────────────────────────────────── */
+
+.install { padding-block: 96px; border-top: 1px solid var(--line); }
+.install-in { max-width: 720px; }
+.install h2 { margin: 16px 0 28px; font-size: clamp(28px, 3.6vw, 42px); }
+
+.code-lg { padding: 0; font-size: 14px; background: var(--bg); }
+
+/* A strip of chrome, so Copy never sits on top of the command. */
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px 9px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.code-name { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.code-body { display: flex; flex-direction: column; gap: 8px; padding: 20px; overflow-x: auto; }
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.copy:hover { color: var(--ink); border-color: var(--muted); }
+.copy.is-done { color: var(--s-idle); border-color: var(--s-idle); }
+
+.install-note { margin-top: 22px; font-size: 15px; color: var(--muted); max-width: 60ch; }
+.install .cta { margin-top: 30px; }
+
+/* ── footer ─────────────────────────────────────────────────────────────── */
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding-block: 30px 44px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.foot-mark { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.foot-note { flex: 1; }
+.foot-note a, .foot-link { color: var(--muted); text-underline-offset: 3px; }
+.foot-note a:hover, .foot-link:hover { color: var(--ink); }
+
+/* ── entrances ──────────────────────────────────────────────────────────── */
+
+/* Gated on the .js flag set in <head>: without script nothing ever adds .in,
+   so an ungated rule would leave the whole page invisible. */
+.js .reveal { opacity: 0; transform: translateY(14px); }
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+  [data-state="working"] .ico, .caret { animation: none; }
+  .rows.is-live .row { transition: background 0.4s var(--ease); }
+  .mb-badge.is-bumping { animation: none; }
+}

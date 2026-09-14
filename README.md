@@ -129,12 +129,23 @@ broke".
 ## Verifying
 
 ```sh
-swift test                     # 20 tests, incl. a live check against the CLI
+swift test                     # existing suite; live CLI check skipped by default
+FLEET_LIVE_CLI_TESTS=1 swift test --filter LiveCLIIntegrationTests
 .build/release/Fleet --print   # dump what the collectors see, then exit
 ```
 
 `--print` runs the exact production code path from a terminal, which is more
 useful than squinting at the menu bar.
+
+The opt-in live check is skipped when Claude is unavailable. An empty session
+list is valid; CLI failures and unexpected output still fail the check.
+
+## Site
+
+The landing page lives in [`site/`](site) — Vite, plain TypeScript, no
+framework. `cd site && pnpm install && pnpm dev`. The dropdown in its hero is
+drawn in HTML from the same states and sort order as the app rather than
+screenshotted, so it never goes stale against a redesign.
 
 ## Status
 
