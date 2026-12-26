@@ -45,15 +45,28 @@
       <symbol id="g-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
       </symbol>
-      <symbol id="g-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />
+      <symbol id="g-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.64" stroke-linecap="round">
+        <path d="M12.00 6.96L12.00 1.68" opacity="1.00" /> <path d="M8.44 8.44L4.70 4.70" opacity="0.89" />
+        <path d="M6.96 12.00L1.68 12.00" opacity="0.79" /> <path d="M8.44 15.56L4.70 19.30" opacity="0.68" />
+        <path d="M12.00 17.04L12.00 22.32" opacity="0.57" /> <path d="M15.56 15.56L19.30 19.30" opacity="0.47" />
+        <path d="M17.04 12.00L22.32 12.00" opacity="0.36" /> <path d="M15.56 8.44L19.30 4.70" opacity="0.26" />
       </symbol>
-      <symbol id="g-loader" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M3.055 13h2.016A7.002 7.002 0 0 0 12 19a7.002 7.002 0 0 0 6.929-6h2.016A9.001 9.001 0 0 1 12 21a9.001 9.001 0 0 1-8.945-8Zm0-2A9.001 9.001 0 0 1 12 3a9.001 9.001 0 0 1 8.945 8h-2.016A7.002 7.002 0 0 0 12 5a7.002 7.002 0 0 0-6.929 6H3.055Z" />
+      <symbol id="g-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="10" width="18" height="11.5" rx="3.5" /><path d="M5.5 6.25h13" /><path d="M8 2.5h8" />
       </symbol>
-      <symbol id="g-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" />
-        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
+      <!-- A stand-in for Terminal's icon, drawn for this page. Herdr and T3 Code
+           use their own, from public/icons. -->
+      <symbol id="app-terminal" viewBox="0 0 36 36">
+        <rect x="3" y="3" width="30" height="30" rx="7" fill="#b9bcc0" /><rect x="4.4" y="4.4" width="27.2" height="27.2" rx="5.8" fill="#1b1c1e" />
+        <path d="m9 10.2 3.2 2.6L9 15.4M14 16.6h4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <!-- A background session has no app, so the row shows this instead. -->
+      <symbol id="app-none" viewBox="0 0 36 36">
+        <rect x="3" y="3" width="30" height="30" rx="7" fill="var(--app-hover)" />
+        <path d="m12.7 21.3 4-4-4-4M18 22.7h5.3" fill="none" stroke="var(--app-label-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="g-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
       </symbol>
       <symbol id="g-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
@@ -75,7 +88,7 @@
         <span class="brand-name">fleet</span>
       </span>
       <h1>Know which agent is waiting&nbsp;on&nbsp;you.</h1>
-      <p class="og-lead">Every Claude Code session on your Mac, in the menu bar.</p>
+      <p class="og-lead">The AI coding agents on your Mac, counted in the menu bar.</p>
     </div>
 
     <figure class="scene">
@@ -83,75 +96,76 @@
       <div class="menubar">
         <span class="mb-app">Terminal</span>
         <span class="mb-gap"></span>
-        <span class="mb-fleet"><svg><use href="#g-alert" /></svg><span>2</span></span>
+        <span class="mb-fleet has-dot"><svg><use href="#g-stack" /></svg><span>4</span></span>
         <svg class="mb-ico mb-batt"><use href="#g-battery" /></svg>
         <svg class="mb-ico"><use href="#g-wifi" /></svg>
         <span class="mb-clock">Tue 9:41</span>
       </div>
       <div class="panel">
         <div class="p-head">
-          <span class="tile tile-lg" data-state="waiting"><svg><use href="#g-alert" /></svg></span>
           <span class="p-head-text">
-            <span class="p-headline">2 sessions need you</span>
-            <span class="p-breakdown">1 working · 1 idle</span>
+            <span class="p-headline">4 Agents</span>
+            <span class="p-detail">2 need you, 1 working</span>
           </span>
+          <span class="p-gear"><svg><use href="#g-settings" /></svg></span>
         </div>
-        <div class="p-sep"></div>
         <div class="p-list">
-          <div class="p-sec">
+          <div class="p-sec" data-sec="waiting">
             <p class="p-sec-title">Needs you <span class="n">2</span></p>
-            <div class="p-rows">
+            <div class="p-card">
               <div class="p-row" data-state="waiting">
-                <span class="tile"><svg><use href="#g-alert" /></svg></span>
-                <span class="p-meta">
-                  <span class="p-title-line"><span class="p-title">checkout-total-error</span></span>
-                  <span class="p-sub"><span class="p-status">permission prompt</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                <svg class="p-app"><use href="#app-terminal" /></svg>
+                <span class="p-body">
+                  <span class="p-meta">
+                    <span class="p-title">checkout-total-error</span>
+                    <span class="p-sub"><span class="p-why">Permission prompt</span> · Claude Code</span>
+                  </span>
+                  <span class="p-trail"><span class="p-open">Open</span></span>
                 </span>
-                <span class="p-trail"><span class="p-age">12h</span></span>
               </div>
               <div class="p-row" data-state="waiting">
-                <span class="tile"><svg><use href="#g-alert" /></svg></span>
-                <span class="p-meta">
-                  <span class="p-title-line"><span class="p-title">Move old settings page to a new layout</span><span class="p-bg">bg</span></span>
-                  <span class="p-sub"><span class="p-status">blocked</span><span class="p-dot">·</span><span class="p-path">~/projects/me/web-app</span></span>
+                <svg class="p-app"><use href="#app-none" /></svg>
+                <span class="p-body">
+                  <span class="p-meta">
+                    <span class="p-title">Move old settings page to a new layout</span>
+                    <span class="p-sub"><span class="p-why">Blocked</span> · Claude Code</span>
+                  </span>
+                  <span class="p-trail"><span class="p-open">Open</span></span>
                 </span>
-                <span class="p-trail"><span class="p-age">5d</span></span>
               </div>
             </div>
           </div>
-          <div class="p-sec">
+          <div class="p-sec" data-sec="working">
             <p class="p-sec-title">Working <span class="n">1</span></p>
-            <div class="p-rows">
+            <div class="p-card">
               <div class="p-row" data-state="working">
-                <span class="tile"><svg><use href="#g-loader" /></svg></span>
-                <span class="p-meta">
-                  <span class="p-title-line"><span class="p-title">docs-search-update</span></span>
-                  <span class="p-sub"><span class="p-status">busy</span><span class="p-dot">·</span><span class="p-path">~/projects/me</span></span>
+                <img class="p-app" src="../public/icons/t3-code.webp" width="36" height="36" alt="" />
+                <span class="p-body">
+                  <span class="p-meta">
+                    <span class="p-title">docs-search-update</span>
+                    <span class="p-sub">Codex in T3 Code · me</span>
+                  </span>
+                  <span class="p-trail"><svg class="p-spin"><use href="#g-spinner" /></svg></span>
                 </span>
-                <span class="p-trail"><span class="p-age">25m</span></span>
               </div>
             </div>
           </div>
-          <div class="p-sec">
+          <div class="p-sec" data-sec="idle">
             <p class="p-sec-title">Idle <span class="n">1</span></p>
-            <div class="p-rows">
+            <div class="p-card">
               <div class="p-row" data-state="idle">
-                <span class="tile"><svg><use href="#g-check" /></svg></span>
-                <span class="p-meta">
-                  <span class="p-title-line"><span class="p-title">email-queue-retry</span></span>
-                  <span class="p-sub"><span class="p-status">idle</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                <img class="p-app" src="../public/icons/herdr.webp" width="36" height="36" alt="" />
+                <span class="p-body">
+                  <span class="p-meta">
+                    <span class="p-title">email-queue-retry</span>
+                    <span class="p-sub">Antigravity in Herdr · api</span>
+                  </span>
+                  <span class="p-trail"><span class="p-age">2d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                 </span>
-                <span class="p-trail"><span class="p-age">2d</span></span>
               </div>
             </div>
           </div>
-        </div>
-        <div class="p-sep"></div>
-        <div class="p-foot">
-          <span class="p-btn"><svg class="p-ico-sm"><use href="#g-refresh" /></svg>Refresh</span>
-          <span class="p-grow"></span>
-          <span class="p-btn"><svg class="p-ico-md"><use href="#g-settings" /></svg></span>
-          <span class="p-btn">Quit</span>
+          <div class="p-card p-old">Waiting over a week <span class="n">3</span><svg class="p-chev"><use href="#g-chevron" /></svg></div>
         </div>
       </div>
     </figure>

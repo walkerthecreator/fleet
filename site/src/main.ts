@@ -113,74 +113,62 @@ for (const el of document.querySelectorAll(".reveal")) revealer.observe(el);
 
 // ── the dropdown ─────────────────────────────────────────────────────────────
 
-type State = "waiting" | "working" | "idle" | "unknown";
+type State = "waiting" | "working" | "idle";
 
-const ORDER: State[] = ["waiting", "working", "idle", "unknown"];
-const GLYPH: Record<State, string> = {
-  waiting: "#g-alert",
-  working: "#g-loader",
-  idle: "#g-check",
-  unknown: "#g-dashed",
-};
+const ORDER: State[] = ["waiting", "working", "idle"];
 
 const panel = document.getElementById("panel");
 const list = document.getElementById("p-list");
 const headline = document.getElementById("p-headline");
-const breakdown = document.getElementById("p-breakdown");
-const headTile = document.getElementById("p-tile");
+const detail = document.getElementById("p-detail");
 const barItem = document.getElementById("mb-fleet");
 const barCount = document.getElementById("mb-count");
 
+const sections = list ? [...list.querySelectorAll<HTMLElement>(".p-sec")] : [];
 const rows = list ? [...list.querySelectorAll<HTMLElement>(".p-row")] : [];
-const stateOf = (row: HTMLElement): State => (row.dataset.state as State) ?? "unknown";
+const stateOf = (row: HTMLElement): State => row.dataset.state as State;
 
-/** Swaps text and fades the new words in, so a change is noticed but not
-    shouted. */
-function setText(el: HTMLElement | null, text: string): void {
-  if (!el || el.textContent === text) return;
-  el.textContent = text;
-  if (!still.matches) {
-    el.animate(
-      [{ opacity: 0, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
-      { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
-    );
-  }
+/** Fades in what just changed, so it is noticed but not shouted. */
+function fadeIn(el: Element | null): void {
+  if (still.matches) return;
+  el?.animate(
+    [{ opacity: 0, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
+    { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+  );
 }
 
 /** The same summary the app's header and menu bar item derive (FleetSummary). */
 function summarise(): void {
   const count = (s: State) => rows.filter((r) => stateOf(r) === s).length;
   const waiting = count("waiting");
+  const working = count("working");
 
-  const rest = (["working", "idle", "unknown"] as State[])
-    .map((s) => [count(s), s === "unknown" ? "other" : s] as const)
-    .filter(([n]) => n > 0)
-    .map(([n, label]) => `${n} ${label}`)
-    .join(" · ");
+  const parts: string[] = [];
+  if (waiting > 0) parts.push(waiting === 1 ? "1 needs you" : `${waiting} need you`);
+  if (working > 0) parts.push(`${working} working`);
+  const text = parts.join(", ") || "Nothing needs you";
 
-  setText(headline, waiting === 0 ? "All clear" : waiting === 1 ? "1 session needs you" : `${waiting} sessions need you`);
-  setText(breakdown, rest);
-
-  const top: State = waiting > 0 ? "waiting" : count("working") > 0 ? "working" : "idle";
-  if (headTile && headTile.dataset.state !== top) {
-    headTile.dataset.state = top;
-    headTile.querySelector("use")?.setAttribute("href", GLYPH[top]);
+  if (headline) headline.textContent = rows.length === 1 ? "1 Agent" : `${rows.length} Agents`;
+  if (detail && detail.textContent !== text) {
+    detail.textContent = text;
+    fadeIn(detail);
   }
 
-  if (barCount && barCount.textContent !== String(waiting)) {
-    barCount.textContent = String(waiting);
-    // Restart the bump rather than letting a running one swallow the change.
-    barItem?.classList.remove("is-bumping");
-    void barItem?.offsetWidth;
-    barItem?.classList.add("is-bumping");
-  }
+  if (barCount) barCount.textContent = String(rows.length);
+  barItem?.classList.toggle("has-dot", waiting > 0);
 }
 
-/** Puts every row in its state's section, newest first, the way the app sorts,
-    and animates each from where it was to where it lands. */
-function layout(): void {
+/** Puts every row in its state's card, newest first, the way the app sorts, and
+    animates each from where it was to where it lands. `moved` is the row that
+    changed card, so it travels above the others. */
+function layout(moved: HTMLElement): void {
   if (!list) return;
-  const before = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
+  const top = (el: Element) => el.getBoundingClientRect().top;
+  const cardOf = (section: HTMLElement) => section.querySelector<HTMLElement>(".p-card");
+
+  const rowTops = new Map(rows.map((r) => [r, top(r)]));
+  const sectionTops = new Map(sections.map((s) => [s, top(s)]));
+  const cardHeights = new Map(sections.map((s) => [s, cardOf(s)?.offsetHeight ?? 0]));
 
   for (const state of ORDER) {
     const section = list.querySelector<HTMLElement>(`[data-sec="${state}"]`);
@@ -191,25 +179,79 @@ function layout(): void {
     section.hidden = members.length === 0;
     const n = section.querySelector(".n");
     if (n) n.textContent = String(members.length);
-    section.querySelector(".p-rows")?.append(...members);
+    cardOf(section)?.append(...members);
   }
 
   if (still.matches) return;
-  for (const row of rows) {
-    const dy = (before.get(row) ?? 0) - row.getBoundingClientRect().top;
+  const timing = { duration: 640, easing: "cubic-bezier(0.2, 0.9, 0.2, 1)" };
+
+  // Measure everything before animating anything: a section in motion would
+  // carry its rows with it and throw their positions off.
+  const sectionShift = new Map(sections.map((s) => [s, (sectionTops.get(s) ?? 0) - top(s)]));
+  const rowShift = new Map(
+    rows.map((r) => {
+      const section = r.closest<HTMLElement>(".p-sec");
+      return [r, (rowTops.get(r) ?? 0) - top(r) - ((section && sectionShift.get(section)) ?? 0)];
+    }),
+  );
+
+  for (const [section, dy] of sectionShift) {
+    if (Math.abs(dy) >= 1) {
+      section.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], timing);
+    }
+    const card = cardOf(section);
+    const from = cardHeights.get(section) ?? 0;
+    if (card && from !== card.offsetHeight) {
+      card.animate([{ height: `${from}px` }, { height: `${card.offsetHeight}px` }], {
+        ...timing,
+        pseudoElement: "::before",
+      });
+    }
+  }
+
+  for (const [row, dy] of rowShift) {
     if (Math.abs(dy) < 1) continue;
-    row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
-      duration: 640,
-      easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
-    });
+    const from: Keyframe = { transform: `translateY(${dy}px)` };
+    const to: Keyframe = { transform: "none" };
+    if (row !== moved) {
+      row.animate([from, to], timing);
+      continue;
+    }
+    // Lifted while it travels, and set down by the time it arrives.
+    from.boxShadow = "0 8px 20px -4px rgba(0, 0, 0, 0.28)";
+    to.boxShadow = "0 8px 20px -4px rgba(0, 0, 0, 0)";
+    const section = row.closest(".p-sec");
+    row.classList.add("is-moving");
+    section?.classList.add("has-moving");
+    const slide = row.animate([from, to], timing);
+    slide.onfinish = slide.oncancel = () => {
+      row.classList.remove("is-moving");
+      section?.classList.remove("has-moving");
+    };
   }
 }
 
-function setState(row: HTMLElement, state: State, status: string): void {
+/** The one row that changes: what it says and shows in each state. */
+const FLIP = {
+  waiting: {
+    detail: '<span class="p-why">Blocked</span> · Claude Code',
+    trail: '<span class="p-open">Open</span>',
+  },
+  working: {
+    detail: "Claude Code in background · web-app",
+    trail: '<svg class="p-spin"><use href="#g-spinner" /></svg>',
+  },
+};
+
+function setState(row: HTMLElement, state: keyof typeof FLIP): void {
   row.dataset.state = state;
-  row.querySelector(".tile use")?.setAttribute("href", GLYPH[state]);
-  setText(row.querySelector<HTMLElement>(".p-status"), status);
-  layout();
+  const sub = row.querySelector(".p-sub");
+  const trail = row.querySelector(".p-trail");
+  if (sub) sub.innerHTML = FLIP[state].detail;
+  if (trail) trail.innerHTML = FLIP[state].trail;
+  fadeIn(sub);
+  fadeIn(trail);
+  layout(row);
   summarise();
 }
 
@@ -219,21 +261,19 @@ function setState(row: HTMLElement, state: State, status: string): void {
 const flip = rows.find((r) => r.dataset.flip !== undefined);
 
 if (panel && flip && !still.matches) {
-  const busy = flip.dataset.busy ?? "busy";
-  const blocked = flip.dataset.blocked ?? "blocked";
   let timer: number | undefined;
   let onScreen = false;
 
   const stop = (): void => {
     clearTimeout(timer);
     timer = undefined;
-    if (stateOf(flip) !== "working") setState(flip, "working", busy);
+    if (stateOf(flip) !== "working") setState(flip, "working");
   };
 
   const cycle = (): void => {
-    setState(flip, "waiting", blocked);
+    setState(flip, "waiting");
     timer = window.setTimeout(() => {
-      setState(flip, "working", busy);
+      setState(flip, "working");
       timer = window.setTimeout(cycle, 4200);
     }, 6400);
   };

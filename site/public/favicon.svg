@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The app's "needs you" tile: circle-alert on a soft orange square. -->
+  <!-- Something needs you: circle-alert on a soft orange square. -->
   <style>
     .t { fill: #ffefd9; }
     .g { stroke: #f08a00; }

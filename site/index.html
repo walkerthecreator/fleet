@@ -11,7 +11,7 @@
     <title>fleet — see which AI agent is waiting on you</title>
     <meta
       name="description"
-      content="A free, open source macOS menu bar app that watches every Claude Code session on your Mac and shows you the moment one stops and needs a human."
+      content="A free, open source macOS menu bar app that watches the AI coding agents running on your Mac and shows you the moment one stops and needs a human."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
@@ -22,7 +22,7 @@
     <meta property="og:title" content="fleet — see which AI agent is waiting on you" />
     <meta
       property="og:description"
-      content="Every Claude Code session on your Mac, in the menu bar, with whatever needs you at the top."
+      content="The AI coding agents running on your Mac, in the menu bar, with whatever needs you at the top."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://walkerthecreator.github.io/fleet/" />
@@ -31,7 +31,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The fleet dropdown: two sessions that need you, sorted above the working and idle ones."
+      content="The fleet dropdown: four agents, with the two that need you sorted above the working and idle ones."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./favicon.svg" />
@@ -50,7 +50,7 @@
         "name": "fleet",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 14+",
-        "description": "A macOS menu bar app that watches every Claude Code session on your Mac and shows you the moment one stops and needs a human.",
+        "description": "A macOS menu bar app that watches the AI coding agents running on your Mac and shows you the moment one stops and needs a human.",
         "url": "https://walkerthecreator.github.io/fleet/",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
@@ -59,31 +59,34 @@
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <!-- Icon sprite. The state glyphs are the exact paths the app draws
-         (Sources/FleetKit/Icons/Glyph.swift): Lucide, stroked, plus Remix
-         Icon's loader-3, filled. -->
+    <!-- Icon sprite, mostly Lucide. The ones inside the drawn app are the exact
+         paths the app itself draws (Sources/FleetKit/Icons/Glyph.swift). -->
     <svg class="sprite" aria-hidden="true" focusable="false">
       <symbol id="g-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
       </symbol>
-      <symbol id="g-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />
+      <symbol id="g-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.64" stroke-linecap="round">
+        <path d="M12.00 6.96L12.00 1.68" opacity="1.00" /> <path d="M8.44 8.44L4.70 4.70" opacity="0.89" />
+        <path d="M6.96 12.00L1.68 12.00" opacity="0.79" /> <path d="M8.44 15.56L4.70 19.30" opacity="0.68" />
+        <path d="M12.00 17.04L12.00 22.32" opacity="0.57" /> <path d="M15.56 15.56L19.30 19.30" opacity="0.47" />
+        <path d="M17.04 12.00L22.32 12.00" opacity="0.36" /> <path d="M15.56 8.44L19.30 4.70" opacity="0.26" />
       </symbol>
-      <symbol id="g-dashed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
-        <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
-        <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
-        <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
+      <symbol id="g-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="10" width="18" height="11.5" rx="3.5" /><path d="M5.5 6.25h13" /><path d="M8 2.5h8" />
       </symbol>
-      <symbol id="g-loader" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M3.055 13h2.016A7.002 7.002 0 0 0 12 19a7.002 7.002 0 0 0 6.929-6h2.016A9.001 9.001 0 0 1 12 21a9.001 9.001 0 0 1-8.945-8Zm0-2A9.001 9.001 0 0 1 12 3a9.001 9.001 0 0 1 8.945 8h-2.016A7.002 7.002 0 0 0 12 5a7.002 7.002 0 0 0-6.929 6H3.055Z" />
+      <!-- A stand-in for Terminal's icon, drawn for this page. Herdr and T3 Code
+           use their own, from public/icons. -->
+      <symbol id="app-terminal" viewBox="0 0 36 36">
+        <rect x="3" y="3" width="30" height="30" rx="7" fill="#b9bcc0" /><rect x="4.4" y="4.4" width="27.2" height="27.2" rx="5.8" fill="#1b1c1e" />
+        <path d="m9 10.2 3.2 2.6L9 15.4M14 16.6h4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <!-- A background session has no app, so the row shows this instead. -->
+      <symbol id="app-none" viewBox="0 0 36 36">
+        <rect x="3" y="3" width="30" height="30" rx="7" fill="var(--app-hover)" />
+        <path d="m12.7 21.3 4-4-4-4M18 22.7h5.3" fill="none" stroke="var(--app-label-2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
       <symbol id="g-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m9 18 6-6-6-6" />
-      </symbol>
-      <symbol id="g-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" />
-        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
       </symbol>
       <symbol id="g-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
@@ -153,12 +156,12 @@
       <!-- ── hero ──────────────────────────────────────────────────────── -->
       <section class="hero wrap">
         <div class="hero-copy">
-          <p class="kicker rise" style="--i: 0">A menu bar app for Claude Code</p>
+          <p class="kicker rise" style="--i: 0">A menu bar app for AI coding agents</p>
           <h1 class="rise" style="--i: 1">Know which agent is waiting&nbsp;on&nbsp;you.</h1>
           <p class="lead rise" style="--i: 2">
-            fleet sits in your menu bar and watches every Claude Code session on
-            your Mac. When one stops for a permission prompt, you see it straight
-            away, not ten minutes later.
+            fleet sits in your menu bar and counts the agents running on your
+            Mac: Claude Code, Codex, Antigravity, OpenCode, Pi and more. When one
+            stops and needs you, you see it straight away, not ten minutes later.
           </p>
           <div class="actions rise" style="--i: 3">
             <a class="btn btn-solid" href="#install">
@@ -196,9 +199,9 @@
             <span class="mb-menu mb-extra">Window</span>
             <span class="mb-menu mb-extra">Help</span>
             <span class="mb-gap"></span>
-            <span class="mb-fleet" id="mb-fleet">
-              <svg><use href="#g-alert" /></svg>
-              <span id="mb-count">1</span>
+            <span class="mb-fleet has-dot" id="mb-fleet">
+              <svg><use href="#g-stack" /></svg>
+              <span id="mb-count">4</span>
             </span>
             <svg class="mb-ico mb-batt"><use href="#g-battery" /></svg>
             <svg class="mb-ico"><use href="#g-wifi" /></svg>
@@ -224,69 +227,70 @@
 
           <div class="panel" id="panel">
             <div class="p-head">
-              <span class="tile tile-lg" data-state="waiting" id="p-tile"><svg><use href="#g-alert" /></svg></span>
               <span class="p-head-text">
-                <span class="p-headline" id="p-headline">1 session needs you</span>
-                <span class="p-breakdown" id="p-breakdown">2 working · 1 idle</span>
+                <span class="p-headline" id="p-headline">4 Agents</span>
+                <span class="p-detail" id="p-detail">1 needs you, 2 working</span>
               </span>
+              <span class="p-gear"><svg><use href="#g-settings" /></svg></span>
             </div>
-            <div class="p-sep"></div>
             <div class="p-list" id="p-list">
               <div class="p-sec" data-sec="waiting">
                 <p class="p-sec-title">Needs you <span class="n">1</span></p>
-                <div class="p-rows">
-                  <div class="p-row" data-state="waiting" data-key="checkout" data-rank="1">
-                    <span class="tile"><svg><use href="#g-alert" /></svg></span>
-                    <span class="p-meta">
-                      <span class="p-title-line"><span class="p-title">checkout-total-error</span></span>
-                      <span class="p-sub"><span class="p-status">permission prompt</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                <div class="p-card">
+                  <div class="p-row" data-state="waiting" data-rank="1">
+                    <svg class="p-app"><use href="#app-terminal" /></svg>
+                    <span class="p-body">
+                      <span class="p-meta">
+                        <span class="p-title">checkout-total-error</span>
+                        <span class="p-sub"><span class="p-why">Permission prompt</span> · Claude Code</span>
+                      </span>
+                      <span class="p-trail"><span class="p-open">Open</span></span>
                     </span>
-                    <span class="p-trail"><span class="p-age">12h</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                   </div>
                 </div>
               </div>
               <div class="p-sec" data-sec="working">
                 <p class="p-sec-title">Working <span class="n">2</span></p>
-                <div class="p-rows">
-                  <div class="p-row" data-state="working" data-key="agents" data-rank="0">
-                    <span class="tile"><svg><use href="#g-loader" /></svg></span>
-                    <span class="p-meta">
-                      <span class="p-title-line"><span class="p-title">docs-search-update</span></span>
-                      <span class="p-sub"><span class="p-status">busy</span><span class="p-dot">·</span><span class="p-path">~/projects/me</span></span>
+                <div class="p-card">
+                  <div class="p-row" data-state="working" data-rank="0">
+                    <img class="p-app" src="./icons/t3-code.webp" width="36" height="36" alt="" />
+                    <span class="p-body">
+                      <span class="p-meta">
+                        <span class="p-title">docs-search-update</span>
+                        <span class="p-sub">Codex in T3 Code · me</span>
+                      </span>
+                      <span class="p-trail"><svg class="p-spin"><use href="#g-spinner" /></svg></span>
                     </span>
-                    <span class="p-trail"><span class="p-age">25m</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                   </div>
                   <!-- This one blocks, and moves itself up into "Needs you". -->
-                  <div class="p-row" data-state="working" data-key="migration" data-rank="3" data-flip data-busy="running" data-blocked="blocked">
-                    <span class="tile"><svg><use href="#g-loader" /></svg></span>
-                    <span class="p-meta">
-                      <span class="p-title-line"><span class="p-title">Move old settings page to a new layout</span><span class="p-bg">bg</span></span>
-                      <span class="p-sub"><span class="p-status">running</span><span class="p-dot">·</span><span class="p-path">~/projects/me/web-app</span></span>
+                  <div class="p-row" data-state="working" data-rank="3" data-flip>
+                    <svg class="p-app"><use href="#app-none" /></svg>
+                    <span class="p-body">
+                      <span class="p-meta">
+                        <span class="p-title">Move old settings page to a new layout</span>
+                        <span class="p-sub">Claude Code in background · web-app</span>
+                      </span>
+                      <span class="p-trail"><svg class="p-spin"><use href="#g-spinner" /></svg></span>
                     </span>
-                    <span class="p-trail"><span class="p-age">5d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                   </div>
                 </div>
               </div>
               <div class="p-sec" data-sec="idle">
                 <p class="p-sec-title">Idle <span class="n">1</span></p>
-                <div class="p-rows">
-                  <div class="p-row" data-state="idle" data-key="webhook" data-rank="2">
-                    <span class="tile"><svg><use href="#g-check" /></svg></span>
-                    <span class="p-meta">
-                      <span class="p-title-line"><span class="p-title">email-queue-retry</span></span>
-                      <span class="p-sub"><span class="p-status">idle</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                <div class="p-card">
+                  <div class="p-row" data-state="idle" data-rank="2">
+                    <img class="p-app" src="./icons/herdr.webp" width="36" height="36" alt="" />
+                    <span class="p-body">
+                      <span class="p-meta">
+                        <span class="p-title">email-queue-retry</span>
+                        <span class="p-sub">Antigravity in Herdr · api</span>
+                      </span>
+                      <span class="p-trail"><span class="p-age">2d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                     </span>
-                    <span class="p-trail"><span class="p-age">2d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="p-sep"></div>
-            <div class="p-foot">
-              <span class="p-btn"><svg class="p-ico-sm"><use href="#g-refresh" /></svg>Refresh</span>
-              <span class="p-grow"></span>
-              <span class="p-btn"><svg class="p-ico-md"><use href="#g-settings" /></svg></span>
-              <span class="p-btn">Quit</span>
+              <div class="p-card p-old">Waiting over a week <span class="n">3</span><svg class="p-chev"><use href="#g-chevron" /></svg></div>
             </div>
           </div>
         </figure>
@@ -296,26 +300,74 @@
       <section class="legend wrap" aria-labelledby="legend-title">
         <h2 class="visually-hidden" id="legend-title">Session states</h2>
         <ul class="legend-list">
-          <li class="reveal" data-state="waiting">
-            <span class="tile"><svg><use href="#g-alert" /></svg></span>
-            <span><b>Needs you</b><small>Stopped on a prompt</small></span>
+          <li class="reveal">
+            <div class="mini" aria-hidden="true">
+              <p class="p-sec-title">Needs you <span class="n">1</span></p>
+              <div class="p-card">
+                <div class="p-row">
+                  <svg class="p-app"><use href="#app-terminal" /></svg>
+                  <span class="p-body">
+                    <span class="p-meta">
+                      <span class="p-title">rename-api-routes</span>
+                      <span class="p-sub"><span class="p-why">Question</span> · OpenCode</span>
+                    </span>
+                    <span class="p-trail"><span class="p-open">Open</span></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <h3><span class="visually-hidden">Needs you: </span>Stopped until you reply</h3>
+            <p>It asked for permission or has a question. The row says which, and Open takes you there.</p>
           </li>
-          <li class="reveal" data-state="working">
-            <span class="tile"><svg><use href="#g-loader" /></svg></span>
-            <span><b>Working</b><small>Busy on its own</small></span>
+          <li class="reveal">
+            <div class="mini" aria-hidden="true">
+              <p class="p-sec-title">Working <span class="n">1</span></p>
+              <div class="p-card">
+                <div class="p-row">
+                  <img class="p-app" src="./icons/t3-code.webp" width="36" height="36" alt="" />
+                  <span class="p-body">
+                    <span class="p-meta">
+                      <span class="p-title">rebuild-search-index</span>
+                      <span class="p-sub">Claude Code in T3 Code</span>
+                    </span>
+                    <span class="p-trail"><svg class="p-spin"><use href="#g-spinner" /></svg></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <h3><span class="visually-hidden">Working: </span>Busy, leave it alone</h3>
+            <p>It's thinking, editing files or running a command, and needs nothing from you.</p>
           </li>
-          <li class="reveal" data-state="idle">
-            <span class="tile"><svg><use href="#g-check" /></svg></span>
-            <span><b>Idle</b><small>Finished, nothing pending</small></span>
+          <li class="reveal">
+            <div class="mini" aria-hidden="true">
+              <p class="p-sec-title">Idle <span class="n">1</span></p>
+              <div class="p-card">
+                <div class="p-row">
+                  <svg class="p-app"><use href="#app-terminal" /></svg>
+                  <span class="p-body">
+                    <span class="p-meta">
+                      <span class="p-title">onboarding-emails</span>
+                      <span class="p-sub">Pi in Terminal · web</span>
+                    </span>
+                    <span class="p-trail"><span class="p-age">2d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <h3><span class="visually-hidden">Idle: </span>Done, ready for more</h3>
+            <p>It finished its turn and isn't asking anything. The time is how long ago it started.</p>
           </li>
-          <li class="reveal" data-state="unknown">
-            <span class="tile"><svg><use href="#g-dashed" /></svg></span>
-            <span><b>Other</b><small>A status fleet doesn't know</small></span>
+          <li class="reveal">
+            <div class="mini" aria-hidden="true">
+              <div class="p-card p-old">Waiting over a week <span class="n">3</span><svg class="p-chev"><use href="#g-chevron" /></svg></div>
+            </div>
+            <h3><span class="visually-hidden">Waiting over a week: </span>Left for over 7 days</h3>
+            <p>Still waiting on you, but nothing has happened for a week. Folded away and not counted.</p>
           </li>
         </ul>
         <p class="legend-note reveal">
-          Every state has its own shape as well as its own colour, so the list
-          still reads in monochrome.
+          Each state has its own section and its own shape, so the list still
+          reads without colour.
         </p>
       </section>
 
@@ -330,8 +382,8 @@
             <svg class="f-ico" aria-hidden="true"><use href="#g-sort" /></svg>
             <h3>Blocked sessions sort first</h3>
             <p>
-              Whatever needs you is always at the top. The menu bar counts it
-              before anything that's merely busy.
+              Whatever needs you is always at the top. An orange dot in the menu
+              bar tells you before you open it.
             </p>
           </article>
           <article class="feature reveal">
@@ -344,10 +396,10 @@
           </article>
           <article class="feature reveal">
             <svg class="f-ico" aria-hidden="true"><use href="#g-gauge" /></svg>
-            <h3>Idle at 0% CPU</h3>
+            <h3>Under 1% CPU</h3>
             <p>
-              Refreshes on filesystem events instead of polling. Native Swift,
-              no Electron, nothing churning in the background.
+              Refreshes when a session changes, plus a light check every few
+              seconds. Native Swift, no Electron.
             </p>
           </article>
           <article class="feature reveal">
@@ -364,11 +416,11 @@
       <!-- ── how it works ──────────────────────────────────────────────── -->
       <section class="section wrap" id="how" aria-labelledby="how-title">
         <header class="sec-head reveal">
-          <h2 id="how-title">Reads the CLI. Nothing&nbsp;else.</h2>
+          <h2 id="how-title">It asks the agents&nbsp;themselves.</h2>
           <p>
-            fleet runs <code>claude agents --json</code>, the listing Claude Code
-            publishes for scripts, and draws what comes back. It never parses
-            private files, so an update upstream is unlikely to break it.
+            For Claude Code, fleet runs <code>claude agents --json</code>, the
+            listing it publishes for scripts, and draws what comes back. Other
+            agents report in through a small hook you switch on.
           </p>
         </header>
 
@@ -381,11 +433,10 @@
             <pre class="json"><code><span class="j-prompt" aria-hidden="true">$ </span>claude agents --json
 <span class="j-p">[</span>
   <span class="j-p">{</span>
+    <span class="j-field" data-link="pid" tabindex="0"><span class="j-k">"pid"</span><span class="j-p">:</span> <span class="j-n">48213</span></span><span class="j-p">,</span>
     <span class="j-field" data-link="name" tabindex="0"><span class="j-k">"name"</span><span class="j-p">:</span> <span class="j-s">"checkout-total-error"</span></span><span class="j-p">,</span>
-    <span class="j-field" data-link="cwd" tabindex="0"><span class="j-k">"cwd"</span><span class="j-p">:</span> <span class="j-s">"/Users/you/projects/api"</span></span><span class="j-p">,</span>
-    <span class="j-field" data-link="status" tabindex="0"><span class="j-k">"status"</span><span class="j-p">:</span> <span class="j-s j-wait">"waiting"</span></span><span class="j-p">,</span>
-    <span class="j-field" data-link="reason" tabindex="0"><span class="j-k">"waitingFor"</span><span class="j-p">:</span> <span class="j-s">"permission prompt"</span></span><span class="j-p">,</span>
-    <span class="j-field" data-link="age" tabindex="0"><span class="j-k">"startedAt"</span><span class="j-p">:</span> <span class="j-n">1788162444664</span></span>
+    <span class="j-field" data-link="status" tabindex="0"><span class="j-k">"status"</span><span class="j-p">:</span> <span class="j-s">"waiting"</span></span><span class="j-p">,</span>
+    <span class="j-field" data-link="reason" tabindex="0"><span class="j-k">"waitingFor"</span><span class="j-p">:</span> <span class="j-s j-wait">"permission prompt"</span></span>
   <span class="j-p">}</span>
 <span class="j-p">]</span></code></pre>
           </div>
@@ -394,27 +445,31 @@
 
           <div class="map-out">
             <div class="panel panel-solo" aria-label="The same session, as a row in fleet">
-              <div class="p-row" data-state="waiting">
-                <span class="tile" data-link="status"><svg><use href="#g-alert" /></svg></span>
-                <span class="p-meta">
-                  <span class="p-title-line"><span class="p-title" data-link="name">checkout-total-error</span></span>
-                  <span class="p-sub"><span class="p-status" data-link="reason">permission prompt</span><span class="p-dot">·</span><span class="p-path" data-link="cwd">~/projects/api</span></span>
-                </span>
-                <span class="p-trail"><span class="p-age" data-link="age">12h</span></span>
+              <div class="p-card">
+                <div class="p-row" data-state="waiting">
+                  <svg class="p-app" data-link="pid"><use href="#app-terminal" /></svg>
+                  <span class="p-body">
+                    <span class="p-meta">
+                      <span class="p-title" data-link="name">checkout-total-error</span>
+                      <span class="p-sub"><span class="p-why" data-link="reason">Permission prompt</span> · Claude Code</span>
+                    </span>
+                    <span class="p-trail"><span class="p-open" data-link="status">Open</span></span>
+                  </span>
+                </div>
               </div>
             </div>
-            <p class="map-hint">Hover a field to see where it lands.</p>
+            <p class="map-hint">Hover a field to see where it lands. The pid leads to the app.</p>
           </div>
         </div>
 
         <ul class="notes">
           <li class="reveal">
-            <b>Event-driven.</b> It refreshes when <code>~/.claude/sessions</code>
-            changes, with a slow timer as a safety net.
+            <b>Other agents.</b> Claude Code needs no setup. Turn on Codex,
+            Antigravity, OpenCode and Pi under Connected Agents in the gear menu.
           </li>
           <li class="reveal">
-            <b>Claude Code today.</b> Codex is next. It has no JSON listing, so
-            it needs a different source.
+            <b>Herdr and T3 Code.</b> Agents running inside them are listed too,
+            with no setup. One seen from both sides is still one row.
           </li>
         </ul>
       </section>
