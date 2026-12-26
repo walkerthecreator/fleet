@@ -73,35 +73,79 @@ struct Card<Content: View>: View {
 struct Spinner: View {
     var size: CGFloat = 16
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isOnScreen) private var isOnScreen
 
     private let spokes = 8
 
     var body: some View {
-        // Only ticks while the menu is on screen.
-        TimelineView(.periodic(from: .distantPast, by: reduceMotion ? 3_600 : 0.125)) { timeline in
-            let ticks = timeline.date.timeIntervalSinceReferenceDate / 0.125
-            let step = reduceMotion ? 0 : Int(ticks.rounded(.down)) % spokes
-            Canvas { context, canvas in
-                let radius = canvas.width / 2
-                for spoke in 0..<spokes {
-                    var path = Path()
-                    path.move(to: CGPoint(x: 0, y: -radius * 0.42))
-                    path.addLine(to: CGPoint(x: 0, y: -radius * 0.86))
-                    let turn = CGAffineTransform(translationX: radius, y: radius)
-                        .rotated(by: 2 * .pi * Double(spoke) / Double(spokes))
-                    // The brightest spoke leads, with a tail fading behind it.
-                    let age = Double((step - spoke + spokes) % spokes) / Double(spokes)
-                    context.opacity = 1 - age * 0.85
-                    context.stroke(
-                        path.applying(turn),
-                        with: .foreground,
-                        style: StrokeStyle(lineWidth: radius * 0.22, lineCap: .round)
-                    )
+        Group {
+            // A closed menu keeps its views, and a timeline in one goes on
+            // ticking: 8 redraws a second that nobody sees, for good.
+            if isOnScreen, !reduceMotion {
+                TimelineView(.periodic(from: .distantPast, by: 0.125)) { timeline in
+                    let ticks = timeline.date.timeIntervalSinceReferenceDate / 0.125
+                    wheel(step: Int(ticks.rounded(.down)) % spokes)
                 }
+            } else {
+                wheel(step: 0)
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+
+    private func wheel(step: Int) -> some View {
+        Canvas { context, canvas in
+            let radius = canvas.width / 2
+            for spoke in 0..<spokes {
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: -radius * 0.42))
+                path.addLine(to: CGPoint(x: 0, y: -radius * 0.86))
+                let turn = CGAffineTransform(translationX: radius, y: radius)
+                    .rotated(by: 2 * .pi * Double(spoke) / Double(spokes))
+                // The brightest spoke leads, with a tail fading behind it.
+                let age = Double((step - spoke + spokes) % spokes) / Double(spokes)
+                context.opacity = 1 - age * 0.85
+                context.stroke(
+                    path.applying(turn),
+                    with: .foreground,
+                    style: StrokeStyle(lineWidth: radius * 0.22, lineCap: .round)
+                )
+            }
+        }
+    }
+}
+
+/// Reports whether the window it sits in can be seen. SwiftUI does not say when
+/// a menu bar window closes: it only orders the window out.
+struct WindowVisibility: NSViewRepresentable {
+    @Binding var isVisible: Bool
+
+    func makeNSView(context: Context) -> Probe { Probe() }
+
+    func updateNSView(_ probe: Probe, context: Context) {
+        probe.onChange = { if isVisible != $0 { isVisible = $0 } }
+    }
+
+    final class Probe: NSView {
+        var onChange: ((Bool) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            center.removeObserver(self)
+            guard let window else { return }
+            center.addObserver(
+                self, selector: #selector(report),
+                name: NSWindow.didChangeOcclusionStateNotification, object: window
+            )
+            // Not during the view update that is putting this in place.
+            perform(#selector(report), with: nil, afterDelay: 0)
+        }
+
+        @objc private func report() {
+            onChange?(window?.occlusionState.contains(.visible) ?? false)
+        }
     }
 }
 
@@ -109,6 +153,8 @@ extension EnvironmentValues {
     /// `ImageRenderer` cannot draw a `ScrollView`, so `fleet --preview` asks for
     /// the list laid out in full.
     @Entry var laysOutInFull = false
+    /// Whether the menu is open. Anything that animates stops when it is not.
+    @Entry var isOnScreen = false
 }
 
 /// Grows with its content up to `maxHeight`, then scrolls. An edge with more

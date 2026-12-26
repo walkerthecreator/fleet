@@ -9,6 +9,8 @@ struct SessionListView: View {
     @State private var connectionNotice: Notice?
     /// Forgotten sessions stay folded away until asked for.
     @State private var showsForgotten: Bool
+    @State private var isOnScreen = false
+    @Environment(\.laysOutInFull) private var laysOutInFull
     @Environment(\.colorScheme) private var scheme
 
     init(store: SessionStore, showsForgotten: Bool = false) {
@@ -32,6 +34,11 @@ struct SessionListView: View {
         .foregroundStyle(palette.label)
         .background(palette.background)
         .background { shortcuts }
+        .background {
+            // `ImageRenderer` cannot draw an AppKit view, and has no window.
+            if !laysOutInFull { WindowVisibility(isVisible: $isOnScreen) }
+        }
+        .environment(\.isOnScreen, isOnScreen)
         // Read once: gone the next time the menu opens.
         .onDisappear { connectionNotice = nil }
     }
