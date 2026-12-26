@@ -257,3 +257,9 @@ screenshotted, so it never goes stale against a redesign.
 
 Claude Code, Codex, Antigravity, OpenCode and Pi are supported, and so is
 anything running inside Herdr or T3 Code.
+
+## License
+
+[MIT](LICENSE). The icon sets it draws from keep their own licenses, listed in
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md), and the Herdr and T3 Code icons on
+the landing page belong to those projects.
