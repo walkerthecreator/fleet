@@ -4,55 +4,42 @@ import SwiftUI
 
 struct SessionRow: View {
     let session: AgentSession
+    /// Whether another row follows on the same card.
+    var hasDivider = false
     @State private var isHovering = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let palette = Palette(scheme)
         Button(action: { Task { await activate() } }) {
             HStack(spacing: 10) {
-                GlyphView(
-                    glyph: session.activity.glyph,
-                    size: 15,
-                    animated: session.activity == .working
-                )
-                .foregroundStyle(accent)
+                icon
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(session.title)
-                        .font(.system(size: 12.5, weight: isWaiting ? .semibold : .medium))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-
-                    HStack(spacing: 4) {
-                        Text(session.displayPath)
-                            .foregroundStyle(.tertiary)
+                HStack(spacing: 9) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(session.title)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(palette.label)
                             .lineLimit(1)
-                            .truncationMode(.head)
-                        if let status = session.statusText {
-                            Text("·").foregroundStyle(.quaternary)
-                            // The status is the point of the row, so it carries
-                            // the state colour while the path stays quiet.
-                            Text(status).foregroundStyle(accent)
-                        }
+                            .truncationMode(.tail)
+                        detail
+                            .font(.system(size: 12))
+                            .foregroundStyle(palette.secondary)
                     }
-                    .font(.system(size: 10.5))
+                    Spacer(minLength: 0)
+                    accessory
                 }
-
-                Spacer(minLength: 6)
-
-                Text(session.ageLabel)
-                    .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
-                    .monospacedDigit()
-
-                GlyphView(glyph: .chevronRight, size: 11)
-                    .foregroundStyle(.tertiary)
-                    .opacity(isHovering ? 1 : 0.25)
+                .padding(.trailing, Metrics.inset)
+                .frame(maxHeight: .infinity)
+                // Starts at the text, not the icon, as system lists do.
+                .overlay(alignment: .bottom) {
+                    if hasDivider { palette.separator.frame(height: 1) }
+                }
             }
-            .padding(.vertical, 7)
-            .padding(.horizontal, 10)
+            .padding(.leading, 11)
+            .frame(height: Metrics.rowHeight)
+            .background(isHovering ? palette.hover : .clear)
             .contentShape(.rect)
-            .background(background)
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
@@ -60,56 +47,107 @@ struct SessionRow: View {
         .contextMenu {
             Button("Reveal in Finder", action: reveal)
             if let path = session.cwd?.path {
-                Button("Copy Path") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(path, forType: .string)
-                }
+                Button("Copy Path") { copy(path) }
+            }
+            // For pasting into a terminal fleet cannot open a tab in itself.
+            if session.isBackground, let id = session.shortID {
+                Button("Copy Attach Command") { copy("claude attach \(id)") }
             }
         }
     }
 
-    private var isWaiting: Bool { session.activity == .waiting }
-
-    private var accent: Color {
-        switch session.activity {
-        case .waiting: .orange
-        case .working: .accentColor
-        case .idle: .green
-        case .unknown: .secondary
+    /// The app it runs in, which is how people know where to look.
+    @ViewBuilder
+    private var icon: some View {
+        if let host = session.host {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: host.path))
+                .resizable()
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
+        } else {
+            // No window of its own, so no app to show.
+            GlyphView(glyph: .terminal, size: 16)
+                .foregroundStyle(Palette(scheme).secondary)
+                .frame(width: 30, height: 30)
+                .background(Palette(scheme).hover, in: .rect(cornerRadius: 7, style: .continuous))
+                .frame(width: 36, height: 36)
         }
+    }
+
+    /// Why it needs you, then which agent it is. The folder is context, so it
+    /// goes last, where a tight fit cuts it off first.
+    private var detail: some View {
+        var text = Text("")
+        // Under "Waiting over a week", saying it is blocked adds nothing.
+        if session.activity != .forgotten, let status = session.statusText {
+            let sentence = Text(status.prefix(1).uppercased() + status.dropFirst())
+            text = isWaiting
+                ? sentence.fontWeight(.medium).foregroundColor(Palette(scheme).attention)
+                : sentence
+            text = text + Text(" · ")
+        }
+        // Beside a button there is no room to name the app as well, and the
+        // icon already says it.
+        text = text + Text(isWaiting ? session.agentTitle : session.agentLabel)
+        if !isWaiting, let folder = session.cwd?.lastPathComponent {
+            text = text + Text(" · \(folder)")
+        }
+        return text.lineLimit(1).truncationMode(.tail)
     }
 
     @ViewBuilder
-    private var background: some View {
-        RoundedRectangle(cornerRadius: 6)
-            .fill(isHovering ? Color.primary.opacity(0.07) : .clear)
-            // Blocked rows stay tinted even when not hovered, so the thing that
-            // needs you is visible without reading a word.
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(isWaiting ? Color.orange.opacity(0.09) : .clear)
-            )
+    private var accessory: some View {
+        let palette = Palette(scheme)
+        switch session.activity {
+        case .waiting:
+            // The whole row is the button; this says so where it matters.
+            Text("Open")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 15)
+                .frame(height: 28)
+                .background(palette.action, in: .capsule)
+        case .working:
+            Spinner().foregroundStyle(palette.secondary)
+        case .idle, .unknown, .forgotten:
+            HStack(spacing: 7) {
+                Text(session.ageLabel)
+                    .font(.system(size: 13))
+                    .monospacedDigit()
+                GlyphView(glyph: .chevronRight, size: 15, strokeWidth: 2.6)
+            }
+            .foregroundStyle(palette.secondary)
+        }
     }
+
+    private var isWaiting: Bool { session.activity == .waiting }
+    private var isBackground: Bool { session.isBackground || (session.pid == nil && session.host == nil) }
 
     private var helpText: String {
-        session.pid == nil
-            ? "Background session — reveal \(session.displayPath) in Finder"
-            : "Go to this session's terminal"
+        let action = isBackground
+            ? "Background agent: it has no window of its own. Click to open it in a terminal."
+            : session.hostName.map { "Go to this session in \($0)" } ?? "Go to this session"
+        return session.displayPath.isEmpty ? action : "\(session.displayPath)\n\(action)"
     }
 
-    /// Jump to wherever the agent actually lives. Interactive sessions have a
-    /// controlling terminal to focus; background ones have nowhere to go, so
-    /// they fall back to showing their working directory.
+    /// Jump to wherever the agent actually lives: its tab, its editor window,
+    /// or for a background session, a new terminal attached to it.
     @MainActor
     private func activate() async {
-        guard let pid = session.pid else {
-            reveal()
-            return
-        }
+        let session = session
         // Walking the process tree shells out a few times; keep it off the
         // main thread so the click never stutters.
-        let location = await Task.detached { ProcessTree.location(forPID: pid) }.value
-        if SessionFocus.focus(location) == .noTarget {
+        let (location, attachedAt) = await Task.detached {
+            (
+                session.pid.map { ProcessTree.location(forPID: $0) },
+                // A background agent may already be open in a terminal.
+                session.shortID
+                    .flatMap { SessionFocus.attachedPID(forShortID: $0) }
+                    .map { ProcessTree.location(forPID: $0) }
+            )
+        }.value
+        let plan = SessionFocus.plan(for: session, location: location, attachedAt: attachedAt)
+        if await SessionFocus.perform(plan) == .noTarget {
             reveal()
         }
     }
@@ -117,5 +155,10 @@ struct SessionRow: View {
     private func reveal() {
         guard let cwd = session.cwd else { return }
         NSWorkspace.shared.activateFileViewerSelecting([cwd])
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
 }

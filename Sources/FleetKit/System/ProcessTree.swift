@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 /// Where a session physically lives: which terminal device it is attached to,
@@ -41,15 +42,26 @@ public enum ProcessTree {
         return raw.hasPrefix("/dev/") ? raw : "/dev/\(raw)"
     }
 
+    /// Starts from the parent. An agent can ship as an app bundle of its own —
+    /// the Claude app runs a `claude.app` kept in Application Support — and that
+    /// says what the agent is, not where the user would find it.
     public static func owningApp(forPID pid: pid_t, maxDepth: Int = 12) -> URL? {
-        var current = pid
+        guard let agent = LiveProcess(pid: pid) else { return nil }
+        var current = LiveProcess(pid: agent.parent)
         for _ in 0..<maxDepth {
-            guard let (parent, executable) = parentAndExecutable(of: current) else { return nil }
-            if let bundle = appBundle(containing: executable) { return bundle }
-            guard parent > 1 else { return nil }
-            current = parent
+            guard let process = current, process.pid > 1 else { break }
+            if let bundle = appBundle(containing: process.path) { return visibleApp(for: bundle) }
+            current = LiveProcess(pid: process.parent)
         }
-        return nil
+        return appBundle(containing: agent.path)
+    }
+
+    /// Some apps run their terminals in a background helper that is a bundle in
+    /// its own right. Bringing that forward would show nothing.
+    private static func visibleApp(for bundle: URL) -> URL {
+        let owners = ["Herdr Core.app": "dev.herdr.app"]
+        return owners[bundle.lastPathComponent]
+            .flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) } ?? bundle
     }
 
     /// The **outermost** `.app` in a path. VS Code's helper lives at
@@ -64,15 +76,6 @@ public enum ProcessTree {
             }
         }
         return nil
-    }
-
-    private static func parentAndExecutable(of pid: pid_t) -> (pid_t, String)? {
-        guard let output = run("/bin/ps", ["-o", "ppid=,comm=", "-p", "\(pid)"])?
-            .trimmingCharacters(in: .whitespacesAndNewlines), !output.isEmpty else { return nil }
-        // `ppid` then the executable path, which may itself contain spaces.
-        let parts = output.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
-        guard parts.count == 2, let parent = pid_t(parts[0]) else { return nil }
-        return (parent, String(parts[1]))
     }
 
     private static func run(_ executable: String, _ arguments: [String]) -> String? {

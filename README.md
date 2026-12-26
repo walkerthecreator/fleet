@@ -8,24 +8,45 @@ glance, that a session has been sitting on a permission prompt for ten minutes
 while you were looking somewhere else.
 
 ```
-▲2                             ← menu bar: two sessions need you
+▤• 4                       ← menu bar: four agents, and one or more needs you
 
-┌────────────────────────────────────────────┐
-│  fleet                    2 waiting · 1 working │
-├────────────────────────────────────────────┤
-│  ▲  checkout-total-error              12h  │
-│     ~/projects/api · permission prompt     │
-│  ▲  Move old settings page to a new…   5d  │
-│     ~/projects/me/web-app · blocked · bg   │
-│  ◐  docs-search-update                25m  │
-│     ~/projects/me · busy                   │
-│  ○  ui-61                             13h  │
-│     ~/projects/ui · idle                   │
-└────────────────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│  4 Agents                            (⚙) │
+│  2 need you, 1 working                   │
+│                                          │
+│  Needs you                             2 │
+│ ╭──────────────────────────────────────╮ │
+│ │ ▣  checkout-total-error       (Open) │ │
+│ │    Permission prompt · Claude Code   │ │
+│ │ ▣  Move old settings page…    (Open) │ │
+│ │    Blocked · Claude Code             │ │
+│ ╰──────────────────────────────────────╯ │
+│  Working                               1 │
+│ ╭──────────────────────────────────────╮ │
+│ │ ▣  docs-search-update              ◌ │ │
+│ │    Codex in T3 Code · me             │ │
+│ ╰──────────────────────────────────────╯ │
+│  Idle                                  1 │
+│ ╭──────────────────────────────────────╮ │
+│ │ ▣  ui-61                       13h › │ │
+│ │    Antigravity in Terminal · ui      │ │
+│ ╰──────────────────────────────────────╯ │
+│ ╭──────────────────────────────────────╮ │
+│ │ Waiting over a week              3 › │ │
+│ ╰──────────────────────────────────────╯ │
+└──────────────────────────────────────────┘
 ```
 
-Sessions that need a human always sort to the top, and the menu bar count shows
-those in preference to the busy ones.
+The menu bar shows how many agents are running, with an orange dot when one of
+them needs you. Those always sort to the top. The menu bar item and the header
+are derived from the same `FleetSummary`, so they can never disagree. The panel
+follows Apple's grouped-list style, in light and dark; `Palette` in `Theme.swift`
+holds its colours. Refresh (⌘R), Settings (⌘,) and Quit (⌘Q) are behind the gear.
+
+A session that has waited on you for over a week moves to a section of its own at
+the bottom, folded shut, and leaves both counts. A number that never goes down stops being
+looked at. What matters is when it last did something, not when it started, so
+an old session that gets stuck today still counts.
 
 ## Install
 
@@ -39,7 +60,7 @@ Or build without installing:
 ./Scripts/bundle.sh && open ./build/fleet.app
 ```
 
-Launch-at-login is a checkbox in the dropdown, but macOS only registers a login
+Launch-at-login lives behind the gear in the dropdown, but macOS only registers a login
 item for an app in `/Applications` — so use `install.sh` if you want it.
 
 Requires macOS 14+ and Swift 6.
@@ -50,35 +71,54 @@ Icons are drawn as vector paths — no font, no asset catalog, no image files.
 `Sources/FleetKit/Icons/SVGPath.swift` parses SVG path data at runtime, so
 adding one means pasting the elements out of its `.svg` into `Glyph.swift`.
 
-Because the parser takes arbitrary path data, sets mix freely: most glyphs are
-[Lucide](https://lucide.dev) (stroked), and the spinner is
-[Remix Icon](https://remixicon.com)'s `loader-3` (filled). `Glyph.renderMode`
-carries that difference.
+Most glyphs are [Lucide](https://lucide.dev), and sets mix freely because the
+parser takes arbitrary path data. `Glyph.renderMode` says whether one is stroked
+or filled.
 
-Each agent state gets a distinct *shape* as well as a colour, so rows stay
-readable in monochrome and for colour-blind users:
+The menu bar item is drawn into an `NSImage`. It has to be: a `MenuBarExtra`
+label keeps only text and images, and silently drops SwiftUI shapes.
 
-| State | Icon | Colour |
-|---|---|---|
-| waiting on you | `circle-alert` + tinted row | amber |
-| working | `loader-3`, spinning | accent |
-| idle | `circle-check` | green |
-| unknown | `circle-dashed` | dim |
+Each row shows the icon of the app its agent runs in, and each state has its own
+*shape* on the right as well as its own section, so nothing relies on colour:
+
+| State | On the right |
+|---|---|
+| waiting on you | an Open button, with the reason in orange |
+| working | a spinner |
+| idle, or unknown | its age |
+| waiting over a week | its age, inside the folded section |
 
 ## Clicking a session
 
-Clicking a row jumps to wherever that agent actually is.
+Clicking a row goes wherever that agent actually is, as far as the app it runs
+in allows.
 
 `fleet` resolves the session's pid to its controlling terminal (`/dev/ttysNNN`)
 and walks up the process tree to the owning `.app` — a Claude session's ancestry
 runs `claude → zsh → login → iTermServer → iTerm2`. No hardcoded list of
-terminals is needed to *identify* the app; only to focus a tab within one.
+terminals is needed to *identify* the app; only to go further within one.
 
-| Terminal | Result |
+| Where it runs | Result |
 |---|---|
 | iTerm2, Terminal.app | the exact tab, matched on `tty` |
-| VS Code and others | the app is brought forward |
-| background sessions | no terminal exists, so the cwd is revealed in Finder |
+| Zed | the window with that project, via Zed's own CLI |
+| background sessions | the terminal already attached to it, or a new one running `claude attach <id>` |
+| Warp, Ghostty, VS Code | the app is brought forward |
+
+Warp and Ghostty expose no way for another app to pick a tab, so bringing them
+forward is as far as it goes. VS Code matches windows on the exact folder, so
+asking it to open a session started in a subfolder would make a new window
+rather than find the right one; it is left at activation on purpose.
+
+A background session has no window of its own, so there is nothing to jump
+to until one is attached. If a `claude attach` for it is already running
+somewhere, clicking goes to that terminal. Otherwise fleet opens a new window
+in the terminal your Mac runs shell scripts with (Terminal unless you changed
+it), titled after the agent, and types `claude attach <id>` into it — iTerm2
+and Terminal are scripted directly; anything else gets a self-deleting
+`.command` script. Hovering a background row shows "Attach" in place of its
+age. Right-click it for "Copy Attach Command" to paste into a terminal of your
+choice instead.
 
 Right-click any row for "Reveal in Finder" and "Copy Path".
 
@@ -93,18 +133,23 @@ with an ad-hoc signature can make macOS ask again.
 ## Seeing it without opening the menu
 
 ```sh
-.build/release/Fleet --preview out.png   # the whole dropdown, with sample data
+.build/release/Fleet --preview out.png   # every dropdown state, light and dark
 .build/release/Fleet --icons sheet.png     # every glyph, at real render sizes
+.build/release/Fleet --snapshot now.png    # your own sessions, in a real window
 ```
 
 `--preview` renders the dropdown headlessly via `ImageRenderer`, so layout work
-does not need someone to open the menu and describe what they see. `--icons`
+does not need someone to open the menu and describe what they see. It draws
+every state side by side — the everyday list, a failed refresh over a stale
+list, empty, unavailable and loading — in light and dark, because the states
+nobody opens the menu to see are the ones that quietly rot. `--icons`
 does the same for the glyph set: vector path parsing compiles and runs happily
 while drawing something subtly wrong — a mirrored arc, an inverted sweep — and
 looking at the pixels is the only real check.
 
-Note that `ImageRenderer` cannot draw AppKit-backed controls, which is one
-reason the footer's checkbox is a glyph rather than a system `Toggle`.
+Note that `ImageRenderer` cannot draw AppKit-backed controls, so the panel
+contains none: the gear opens a real `NSMenu` from a plain button rather than
+using SwiftUI's `Menu`, which the renderer drew as a placeholder.
 
 ## How it works
 
@@ -114,17 +159,78 @@ Claude Code ships an official machine-readable listing:
 claude agents --json
 ```
 
-`fleet` calls that and renders the result. No private file formats are parsed, so
-upstream changes are far less likely to break it. The CLI already filters dead
+`fleet` calls that and renders the result. It avoids private formats, with one
+exception (T3 Code, below), so upstream changes are less likely to break it. The CLI already filters dead
 sessions and merges interactive and background ones into a single list.
 
 Refreshes are triggered by filesystem events on `~/.claude/sessions/` rather than
-by polling, with a slow timer as a safety net — so the app is idle at 0% CPU
-between actual changes.
+by polling, with a slow timer as a safety net. Herdr and T3 Code announce
+nothing, so those two are asked every 5 seconds, which takes a few milliseconds.
 
 If a refresh fails, the last good list stays on screen with the error shown
 beside it. An empty menu should mean "nothing is running", never "the lookup
 broke".
+
+### Other agents
+
+Claude Code needs no setup. Codex, Antigravity, OpenCode and Pi have no such
+listing, so they report to fleet instead. Turn each one on under **Connected
+Agents** in the gear menu, or from a terminal:
+
+```sh
+.build/release/Fleet hooks                     # what is connected
+.build/release/Fleet hooks connect codex       # or antigravity, opencode, pi
+.build/release/Fleet hooks disconnect codex
+```
+
+| Agent | What connecting changes | Afterwards |
+|---|---|---|
+| Codex | adds entries to `~/.codex/hooks.json` | run `/hooks` in Codex and trust them |
+| Antigravity | adds a `fleet` entry to `~/.gemini/config/hooks.json` | restart it |
+| OpenCode | adds `~/.config/opencode/plugins/fleet.js` | restart it |
+| Pi | adds `~/.pi/agent/extensions/fleet.ts` | restart it |
+
+Every hook runs the same script, `~/.fleet/bin/fleet-hook`, which passes the
+event to `fleet hook <agent>`. That writes one small file per session to
+`~/.fleet/sessions/`, which the app watches. There is no server and no open
+port, and events still land while fleet is closed.
+
+- **It cannot get in an agent's way.** The script always succeeds and prints
+  nothing an agent acts on, even after fleet has been deleted.
+- **It keeps very little:** folder, state, process id and a title. If a session
+  has no name, the title is the first line of the first prompt, cut to 60
+  characters. Nothing leaves the machine.
+- **It leaves your config alone.** Other hooks are preserved, invalid JSON is
+  never touched, and an existing file is copied to `hooks.json.before-fleet`
+  before the first change.
+
+Known gaps:
+
+- Antigravity has no event for its own approval prompts. Questions show as
+  waiting, but a session stuck on an approval shows as working, unless it runs
+  in Herdr and tells Herdr.
+- Codex reports a prompt but not your answer, so an approved command shows as
+  waiting until it finishes.
+- Pi has no built-in approvals. It shows as waiting only when an extension asks
+  something.
+
+### Herdr and T3 Code
+
+Neither needs any setup, and both can run agents fleet has no hook for.
+
+- **Herdr:** read from `herdr-core ls --json`. Never started if it is not running.
+- **T3 Code:** read from its database, `~/.t3/userdata/statev2.sqlite`, opened
+  read-only and without touching messages. Its CLI can only list one project at
+  a time. This is the one private format fleet reads, so a T3 update can break
+  it; the menu then says so. A finished thread stays listed for an hour, after
+  which it is history rather than a running agent.
+
+An agent seen from several sides is one row. Rows are matched by process or by
+session id, never by folder or title: two agents in one folder are two agents.
+
+To add another agent, give it a case in `AgentSession.Provider`, a parser in
+`HookEvent` (none is needed if its plugin sends fleet's own message format) and
+a file to install in `HookConnector`.
 
 ## Verifying
 
@@ -149,6 +255,5 @@ screenshotted, so it never goes stale against a redesign.
 
 ## Status
 
-Claude Code support is complete. Codex is next — see
-[docs/codex-notes.md](docs/codex-notes.md) for why it is harder (no `--json`;
-the viable source is read-only SQLite).
+Claude Code, Codex, Antigravity, OpenCode and Pi are supported, and so is
+anything running inside Herdr or T3 Code.

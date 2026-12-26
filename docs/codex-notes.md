@@ -1,5 +1,10 @@
 # Codex research notes (for the phase 4 collector)
 
+> **Superseded, December 2026.** Codex now has lifecycle hooks, including
+> `PermissionRequest`, so "waiting on you" *is* expressible and fleet uses those
+> instead of the databases below. See "Other agents" in the README. Kept for
+> what it records about Codex's local storage.
+
 Findings from a read-only survey of `~/.codex` on this machine. Codex is
 materially harder than Claude Code, which is why it was deferred out of v1.
 

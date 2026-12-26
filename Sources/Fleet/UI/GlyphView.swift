@@ -8,22 +8,9 @@ struct GlyphView: View {
     var size: CGFloat = 14
     /// Override the source set's stroke weight, in 24-unit viewBox terms.
     var strokeWidth: CGFloat?
-    /// Spin it. Only worth doing where the view is actually on screen.
-    var animated = false
-
-    @State private var spinning = false
 
     var body: some View {
-        shape
-            .frame(width: size, height: size)
-            .rotationEffect(.degrees(spinning ? 360 : 0))
-            .animation(
-                animated
-                    ? .linear(duration: 1.1).repeatForever(autoreverses: false)
-                    : nil,
-                value: spinning
-            )
-            .onAppear { if animated { spinning = true } }
+        shape.frame(width: size, height: size)
     }
 
     @ViewBuilder

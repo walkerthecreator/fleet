@@ -5,14 +5,20 @@ struct FleetApp: App {
     @State private var store: SessionStore
 
     init() {
-        // A missing CLI yields no collectors; the store surfaces that as an
-        // explicit error row rather than an indefinitely empty menu.
-        let collectors: [any SessionCollector] = ClaudeCollector.resolveExecutable()
-            .map { [ClaudeCollector(executable: $0)] } ?? []
+        // Keep installed hooks pointing at this copy of the app. Only a real
+        // bundle counts, so a stray debug build cannot take them over.
+        if Bundle.main.bundleURL.pathExtension == "app", let binary = Bundle.main.executableURL {
+            HookConnector.refreshShim(binary: binary)
+        }
+
+        let collectors = FleetSources.collectors()
+        let hasClaude = collectors.contains { $0.source == ClaudeCollector.sourceName }
         let store = SessionStore(
             collectors: collectors,
-            watching: FileManager.default.homeDirectoryForCurrentUser
-                .appending(path: ".claude/sessions")
+            watching: FleetSources.watchedDirectories(),
+            // With no `claude` and nothing connected, an empty list would claim
+            // that nothing is running when fleet simply cannot see it.
+            hasSource: { hasClaude || FleetSources.hasHostApp || HookConnector.all().contains(where: \.isConnected) }
         )
         _store = State(initialValue: store)
 
@@ -26,7 +32,7 @@ struct FleetApp: App {
         MenuBarExtra {
             SessionListView(store: store)
         } label: {
-            MenuBarLabel(sessions: store.sessions, hasError: store.lastError != nil)
+            MenuBarLabel(summary: FleetSummary(store: store))
         }
         .menuBarExtraStyle(.window)
     }

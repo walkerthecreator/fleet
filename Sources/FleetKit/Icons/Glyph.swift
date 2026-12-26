@@ -14,11 +14,14 @@ public enum Glyph: String, CaseIterable, Sendable {
     case triangleAlert
     case circle
     case circleDashed
+    case clock
     case chevronRight
     case square
     case squareCheck
     case settings
-    case refreshCw
+    case terminal
+    /// Not from a set: a stack of cards, for "agents" in the menu bar.
+    case stack
     /// Remix Icon's `loader-3` — two opposing crescents, filled.
     case loader3
 
@@ -91,6 +94,11 @@ public enum Glyph: String, CaseIterable, Sendable {
                 .path("M3.721 6.391a10 10 0 0 1 2.7-2.69"),
                 .path("M6.391 20.279a10 10 0 0 1-2.69-2.7"),
             ]
+        case .clock:
+            [
+                .circle(x: 12, y: 12, r: 10),
+                .path("M12 6v6l4 2"),
+            ]
         case .chevronRight:
             [.path("m9 18 6-6-6-6")]
         case .settings:
@@ -102,12 +110,16 @@ public enum Glyph: String, CaseIterable, Sendable {
                       + "2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"),
                 .circle(x: 12, y: 12, r: 3),
             ]
-        case .refreshCw:
+        case .terminal:
             [
-                .path("M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"),
-                .path("M21 3v5h-5"),
-                .path("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
-                .path("M8 16H3v5"),
+                .path("m4 17 6-6-6-6"),
+                .line(x1: 12, y1: 19, x2: 20, y2: 19),
+            ]
+        case .stack:
+            [
+                .roundedRect(x: 3, y: 10, w: 18, h: 11.5, r: 3.5),
+                .line(x1: 5.5, y1: 6.25, x2: 18.5, y2: 6.25),
+                .line(x1: 8, y1: 2.5, x2: 16, y2: 2.5),
             ]
         case .square:
             [.roundedRect(x: 3, y: 3, w: 18, h: 18, r: 2)]

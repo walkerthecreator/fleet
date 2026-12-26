@@ -8,7 +8,8 @@ import Foundation
 /// and merges interactive and background ones into a single list.
 public struct ClaudeCollector: SessionCollector {
 
-    public let provider: AgentSession.Provider = .claude
+    public static let sourceName = "claude"
+    public var source: String { Self.sourceName }
     public let executable: URL
 
     public init(executable: URL) {
@@ -23,7 +24,35 @@ public struct ClaudeCollector: SessionCollector {
         guard output.exitCode == 0 else {
             throw CommandFailure.nonZeroExit(code: output.exitCode, stderr: output.stderr)
         }
-        return try Self.decode(output.stdout)
+        return try Self.decode(output.stdout).map { Self.datingLastActivity($0.locatingHost()) }
+    }
+
+    // MARK: - Last activity
+
+    /// The CLI says when a session started, not when it last did something. For
+    /// the few that have been around long enough for that to matter, ask the
+    /// transcript: only its modification date is read, never its contents.
+    ///
+    /// No transcript means no answer. Claude Code deletes old ones, so that is
+    /// what a session left alone for a month looks like.
+    static func datingLastActivity(
+        _ session: AgentSession, projects: URL = defaultProjects, now: Date = Date()
+    ) -> AgentSession {
+        guard session.activity == .waiting, let startedAt = session.startedAt,
+              now.timeIntervalSince(startedAt) > AgentSession.forgottenAfter else { return session }
+        let file = session.id.replacingOccurrences(of: "claude:", with: "") + ".jsonl"
+        let folders = (try? FileManager.default.contentsOfDirectory(
+            at: projects, includingPropertiesForKeys: nil
+        )) ?? []
+        var session = session
+        session.lastActiveAt = folders.compactMap {
+            try? FileManager.default.attributesOfItem(atPath: $0.appending(path: file).path)[.modificationDate] as? Date
+        }.max()
+        return session
+    }
+
+    private static var defaultProjects: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appending(path: ".claude/projects")
     }
 
     // MARK: - Decoding

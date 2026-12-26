@@ -9,6 +9,18 @@ public extension AgentSession.Activity {
         case .working: .loader3
         case .idle: .circleCheck
         case .unknown: .circleDashed
+        case .forgotten: .clock
+        }
+    }
+}
+
+public extension FleetSummary.Status {
+    /// The menu bar item's icon. Needing you is not a different icon but a dot
+    /// on this one, the way an app icon gets a badge.
+    var glyph: Glyph {
+        switch self {
+        case .unavailable: .triangleAlert
+        case .loading, .empty, .needsYou, .working, .settled: .stack
         }
     }
 }
