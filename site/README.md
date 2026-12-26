@@ -52,5 +52,6 @@ The page itself is monochrome. The only colour on it is inside the app and the
 legend that explains it. `base` is relative, so `dist/` can be served
 from a domain root or a project subpath (GitHub Pages) without a config change.
 
-It is hosted on Vercel, as the project `fleet-menubar`: `vercel deploy` from this
+It is live at https://fleet.nitinjaswal.space, hosted on Vercel as the project
+`fleet-menubar`: `vercel deploy` from this
 folder makes a preview, and `vercel deploy --prod` publishes it.
