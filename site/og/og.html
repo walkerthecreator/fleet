@@ -1,229 +1,159 @@
 <!doctype html>
 <!-- Source for public/og.png. Rendered by `pnpm og`, which screenshots this at
-     1200×630 in headless Chrome. The panel is the same markup and the same
-     state colours as the hero, so the link preview cannot drift from the page. -->
+     1200×630 in headless Chrome, in dark mode. It links the site's own
+     stylesheet and repeats the hero's markup, so the link preview cannot drift
+     from the page. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="../src/styles.css" />
     <style>
-      :root {
-        --sans: "Instrument Sans", ui-sans-serif, -apple-system, sans-serif;
-        --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-      }
-
-      * { box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
 
       body {
-        width: 1200px;
-        height: 630px;
-        margin: 0;
         display: grid;
-        grid-template-columns: 1fr 496px;
+        grid-template-columns: minmax(0, 1fr) 452px;
         align-items: center;
-        gap: 52px;
+        gap: 64px;
         /* Preview cards crop the edges at some aspect ratios, so nothing that
            has to be read sits within about 60px of one. */
-        padding: 0 64px;
-        overflow: hidden;
-        background: #0c0c0c;
-        color: #f2f2f2;
-        font-family: var(--sans);
-        -webkit-font-smoothing: antialiased;
+        padding: 0 72px;
       }
 
-      .mark { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+      /* A still: nothing mid-spin in the screenshot. */
+      *, *::before, *::after { animation: none !important; transition: none !important; }
 
-      h1 {
-        margin: 24px 0 20px;
-        font-size: 57px;
-        font-weight: 600;
-        line-height: 1;
-        letter-spacing: -0.04em;
-      }
+      .brand-name { font-size: 22px; }
+      .mark { width: 32px; height: 32px; border-radius: 10px; }
+      .mark svg { width: 17px; height: 17px; }
 
-      p { margin: 0; max-width: 32ch; color: #c9c9c9; font-size: 18px; line-height: 1.5; }
+      h1 { margin: 28px 0 20px; font-size: 66px; }
+      .og-lead { max-width: 30ch; font-size: 22px; line-height: 1.45; color: var(--muted); }
 
-      .specs {
-        display: flex;
-        gap: 22px;
-        margin: 34px 0 0;
-        padding: 0;
-        list-style: none;
-        font-family: var(--mono);
-        font-size: 13px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #949494;
-      }
-
-      .specs li + li::before {
-        content: "";
-        display: inline-block;
-        width: 1px;
-        height: 11px;
-        margin-right: 22px;
-        background: #333;
-        vertical-align: -1px;
-      }
-
-      /* ── the dropdown, lifted straight off the page ─────────────────────── */
-
-      .panel {
-        --p-sub: #86868b;
-        --p-line: #e6e6e8;
-        font-size: 15px;
-        width: 496px;
-        padding-block: 9px;
-        border-radius: 13px;
-        background: #fff;
-        color: #1d1d1f;
-        box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
-      }
-
-      .panel-head { display: flex; align-items: baseline; padding: 3px 17px 9px; }
-      .panel-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-      .panel-summary { margin-left: auto; font-size: 13px; color: var(--p-sub); }
-
-      .rows { padding-inline: 7px; }
-
-      .row {
-        display: grid;
-        grid-template-columns: 18px minmax(0, 1fr) auto 12px;
-        align-items: center;
-        gap: 12px;
-        min-height: 52px;
-        padding: 8px 11px;
-        border-radius: 8px;
-      }
-
-      .row[data-state="waiting"] { background: #fbeedd; }
-      .row[data-state="waiting"] .r-title { font-weight: 600; }
-
-      .r-title {
-        display: block;
-        font-size: 15px;
-        font-weight: 500;
-        letter-spacing: -0.008em;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .r-sub { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12.5px; }
-      .r-path { color: var(--p-sub); }
-      .r-dot { color: #c9c9cc; }
-      .r-age { font-family: var(--mono); font-size: 12px; color: var(--p-sub); }
-      .chev { color: #b9b9bd; }
-
-      [data-state="waiting"] .ico, [data-state="waiting"] .r-status { color: #c2680e; }
-      [data-state="working"] .ico, [data-state="working"] .r-status { color: #1b62d6; }
-      [data-state="idle"] .ico, [data-state="idle"] .r-status { color: #12794a; }
-      [data-state="unknown"] .ico { color: var(--p-sub); }
-
-      .panel-foot {
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        margin-top: 8px;
-        padding: 10px 17px 2px;
-        border-top: 1px solid var(--p-line);
-        font-size: 13px;
-        color: var(--p-sub);
-      }
-
-      .gap { flex: 1; }
-      svg { flex: none; display: block; }
+      .scene { height: 530px; }
+      .scene .panel { margin-top: 8px; }
     </style>
   </head>
   <body>
-    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+    <svg class="sprite" aria-hidden="true">
       <symbol id="g-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
       </symbol>
       <symbol id="g-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+        <circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />
       </symbol>
-      <symbol id="g-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-      </symbol>
-      <symbol id="g-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m9 18 6-6-6-6" />
+      <symbol id="g-loader" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M3.055 13h2.016A7.002 7.002 0 0 0 12 19a7.002 7.002 0 0 0 6.929-6h2.016A9.001 9.001 0 0 1 12 21a9.001 9.001 0 0 1-8.945-8Zm0-2A9.001 9.001 0 0 1 12 3a9.001 9.001 0 0 1 8.945 8h-2.016A7.002 7.002 0 0 0 12 5a7.002 7.002 0 0 0-6.929 6H3.055Z" />
       </symbol>
       <symbol id="g-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" />
         <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
       </symbol>
       <symbol id="g-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" />
+        <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="g-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.5 16.43a6 6 0 0 1 7 0" /><path d="M12 20h.01" />
+      </symbol>
+      <symbol id="g-battery" viewBox="0 0 27 13" fill="none" stroke="currentColor" stroke-width="1.1">
+        <rect x="0.55" y="0.55" width="22" height="11.9" rx="3.4" opacity="0.5" />
+        <path d="M24.4 4.6c1 .35 1.6 1.2 1.6 1.85s-.6 1.5-1.6 1.85z" fill="currentColor" stroke="none" opacity="0.5" />
+        <rect x="2.2" y="2.2" width="14.6" height="8.6" rx="2" fill="currentColor" stroke="none" />
       </symbol>
     </svg>
 
     <div>
-      <span class="mark">fleet</span>
-      <h1>Know which agent<br />is waiting on you.</h1>
-      <p>Every AI coding agent on your machine, in the menu bar — with whatever is blocked at the top.</p>
-      <ul class="specs">
-        <li>Open source</li>
-        <li>Native Swift</li>
-        <li>macOS 14+</li>
-      </ul>
+      <span class="brand">
+        <span class="mark"><svg><use href="#g-alert" /></svg></span>
+        <span class="brand-name">fleet</span>
+      </span>
+      <h1>Know which agent is waiting&nbsp;on&nbsp;you.</h1>
+      <p class="og-lead">Every Claude Code session on your Mac, in the menu bar.</p>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">fleet</span>
-        <span class="panel-summary">2 waiting · 1 working</span>
+    <figure class="scene">
+      <div class="wallpaper"></div>
+      <div class="menubar">
+        <span class="mb-app">Terminal</span>
+        <span class="mb-gap"></span>
+        <span class="mb-fleet"><svg><use href="#g-alert" /></svg><span>2</span></span>
+        <svg class="mb-ico mb-batt"><use href="#g-battery" /></svg>
+        <svg class="mb-ico"><use href="#g-wifi" /></svg>
+        <span class="mb-clock">Tue 9:41</span>
       </div>
-      <div class="rows">
-        <div class="row" data-state="waiting">
-          <svg class="ico" width="18" height="18"><use href="#g-alert" /></svg>
-          <span>
-            <span class="r-title">checkout-total-error</span>
-            <span class="r-sub"><span class="r-path">~/projects/api</span><span class="r-dot">·</span><span class="r-status">permission prompt</span></span>
+      <div class="panel">
+        <div class="p-head">
+          <span class="tile tile-lg" data-state="waiting"><svg><use href="#g-alert" /></svg></span>
+          <span class="p-head-text">
+            <span class="p-headline">2 sessions need you</span>
+            <span class="p-breakdown">1 working · 1 idle</span>
           </span>
-          <span class="r-age">12h</span>
-          <svg class="chev" width="12" height="12"><use href="#g-chevron" /></svg>
         </div>
-        <div class="row" data-state="waiting">
-          <svg class="ico" width="18" height="18"><use href="#g-alert" /></svg>
-          <span>
-            <span class="r-title">Move old settings page to a new…</span>
-            <span class="r-sub"><span class="r-path">~/projects/me/web-app</span><span class="r-dot">·</span><span class="r-status">blocked · bg</span></span>
-          </span>
-          <span class="r-age">5d</span>
-          <svg class="chev" width="12" height="12"><use href="#g-chevron" /></svg>
+        <div class="p-sep"></div>
+        <div class="p-list">
+          <div class="p-sec">
+            <p class="p-sec-title">Needs you <span class="n">2</span></p>
+            <div class="p-rows">
+              <div class="p-row" data-state="waiting">
+                <span class="tile"><svg><use href="#g-alert" /></svg></span>
+                <span class="p-meta">
+                  <span class="p-title-line"><span class="p-title">checkout-total-error</span></span>
+                  <span class="p-sub"><span class="p-status">permission prompt</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                </span>
+                <span class="p-trail"><span class="p-age">12h</span></span>
+              </div>
+              <div class="p-row" data-state="waiting">
+                <span class="tile"><svg><use href="#g-alert" /></svg></span>
+                <span class="p-meta">
+                  <span class="p-title-line"><span class="p-title">Move old settings page to a new layout</span><span class="p-bg">bg</span></span>
+                  <span class="p-sub"><span class="p-status">blocked</span><span class="p-dot">·</span><span class="p-path">~/projects/me/web-app</span></span>
+                </span>
+                <span class="p-trail"><span class="p-age">5d</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="p-sec">
+            <p class="p-sec-title">Working <span class="n">1</span></p>
+            <div class="p-rows">
+              <div class="p-row" data-state="working">
+                <span class="tile"><svg><use href="#g-loader" /></svg></span>
+                <span class="p-meta">
+                  <span class="p-title-line"><span class="p-title">docs-search-update</span></span>
+                  <span class="p-sub"><span class="p-status">busy</span><span class="p-dot">·</span><span class="p-path">~/projects/me</span></span>
+                </span>
+                <span class="p-trail"><span class="p-age">25m</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="p-sec">
+            <p class="p-sec-title">Idle <span class="n">1</span></p>
+            <div class="p-rows">
+              <div class="p-row" data-state="idle">
+                <span class="tile"><svg><use href="#g-check" /></svg></span>
+                <span class="p-meta">
+                  <span class="p-title-line"><span class="p-title">email-queue-retry</span></span>
+                  <span class="p-sub"><span class="p-status">idle</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                </span>
+                <span class="p-trail"><span class="p-age">2d</span></span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="row" data-state="working">
-          <svg class="ico" width="18" height="18"><use href="#g-loader" /></svg>
-          <span>
-            <span class="r-title">docs-search-update</span>
-            <span class="r-sub"><span class="r-path">~/projects/me</span><span class="r-dot">·</span><span class="r-status">busy</span></span>
-          </span>
-          <span class="r-age">25m</span>
-          <svg class="chev" width="12" height="12"><use href="#g-chevron" /></svg>
-        </div>
-        <div class="row" data-state="idle">
-          <svg class="ico" width="18" height="18"><use href="#g-check" /></svg>
-          <span>
-            <span class="r-title">ui-61</span>
-            <span class="r-sub"><span class="r-path">~/projects/ui</span><span class="r-dot">·</span><span class="r-status">idle</span></span>
-          </span>
-          <span class="r-age">13h</span>
-          <svg class="chev" width="12" height="12"><use href="#g-chevron" /></svg>
+        <div class="p-sep"></div>
+        <div class="p-foot">
+          <span class="p-btn"><svg class="p-ico-sm"><use href="#g-refresh" /></svg>Refresh</span>
+          <span class="p-grow"></span>
+          <span class="p-btn"><svg class="p-ico-md"><use href="#g-settings" /></svg></span>
+          <span class="p-btn">Quit</span>
         </div>
       </div>
-      <div class="panel-foot">
-        <svg width="12" height="12"><use href="#g-refresh" /></svg> Refresh
-        <span class="gap"></span>
-        <svg width="14" height="14"><use href="#g-settings" /></svg>
-        <span>Quit</span>
-      </div>
-    </div>
+    </figure>
   </body>
 </html>

@@ -3,26 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Entrances hide their element until the observer runs. Set the flag before
-         the stylesheet loads, so a page without JS is readable rather than blank. -->
+    <!-- Entrances hide their element until script runs. Set the flag before the
+         stylesheet loads, so a page without JS is readable rather than blank. -->
     <script>
       document.documentElement.classList.add("js");
     </script>
     <title>fleet — see which AI agent is waiting on you</title>
     <meta
       name="description"
-      content="A free, open source macOS menu bar app — native Swift, no Electron — that shows every AI coding agent running on your machine and tells you the moment one stops and needs a human."
+      content="A free, open source macOS menu bar app that watches every Claude Code session on your Mac and shows you the moment one stops and needs a human."
     />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
 
     <link rel="canonical" href="https://walkerthecreator.github.io/fleet/" />
     <meta property="og:site_name" content="fleet" />
     <meta property="og:title" content="fleet — see which AI agent is waiting on you" />
     <meta
       property="og:description"
-      content="Every AI coding agent on your machine, in the menu bar — with whatever is blocked at the top."
+      content="Every Claude Code session on your Mac, in the menu bar, with whatever needs you at the top."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://walkerthecreator.github.io/fleet/" />
@@ -31,7 +31,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The fleet dropdown, with two blocked sessions sorted above the working ones."
+      content="The fleet dropdown: two sessions that need you, sorted above the working and idle ones."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./favicon.svg" />
@@ -39,7 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap"
       rel="stylesheet"
     />
     <script type="module" src="/src/main.ts"></script>
@@ -50,28 +50,33 @@
         "name": "fleet",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 14+",
-        "description": "A macOS menu bar app that shows every AI coding agent running on your machine and tells you the moment one stops and needs a human.",
+        "description": "A macOS menu bar app that watches every Claude Code session on your Mac and shows you the moment one stops and needs a human.",
         "url": "https://walkerthecreator.github.io/fleet/",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
     </script>
   </head>
   <body>
-    <a class="skip" href="#top">Skip to content</a>
-    <!-- Icon sprite. Geometry matches what the app itself draws: Lucide for the
-         stroked glyphs, a solid triangle for the menu bar count. -->
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- Icon sprite. The state glyphs are the exact paths the app draws
+         (Sources/FleetKit/Icons/Glyph.swift): Lucide, stroked, plus Remix
+         Icon's loader-3, filled. -->
     <svg class="sprite" aria-hidden="true" focusable="false">
       <symbol id="g-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
       </symbol>
       <symbol id="g-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+        <circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />
       </symbol>
-      <symbol id="g-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      <symbol id="g-dashed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
+        <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
+        <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
+        <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
       </symbol>
-      <symbol id="g-dashed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="10" stroke-dasharray="3.1 3.4" />
+      <symbol id="g-loader" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M3.055 13h2.016A7.002 7.002 0 0 0 12 19a7.002 7.002 0 0 0 6.929-6h2.016A9.001 9.001 0 0 1 12 21a9.001 9.001 0 0 1-8.945-8Zm0-2A9.001 9.001 0 0 1 12 3a9.001 9.001 0 0 1 8.945 8h-2.016A7.002 7.002 0 0 0 12 5a7.002 7.002 0 0 0-6.929 6H3.055Z" />
       </symbol>
       <symbol id="g-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m9 18 6-6-6-6" />
@@ -81,370 +86,385 @@
         <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
       </symbol>
       <symbol id="g-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" />
+        <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="g-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="g-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
       </symbol>
       <symbol id="g-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect width="13" height="13" x="9" y="9" rx="2" />
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        <rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
       </symbol>
-      <symbol id="g-triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4.2 21.4 20H2.6z" /></symbol>
-      <symbol id="g-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="g-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="g-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 8 4-4 4 4" /><path d="M7 4v16" /><path d="M11 12h4" /><path d="M11 16h7" /><path d="M11 20h10" />
+      </symbol>
+      <symbol id="g-click" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 4.1 12 6" /><path d="m5.1 8-2.9-.8" /><path d="m6 12-1.9 2" /><path d="M7.2 2.2 8 5.1" />
+        <path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" />
+      </symbol>
+      <symbol id="g-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" />
+      </symbol>
+      <symbol id="g-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />
+      </symbol>
+      <symbol id="g-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.5 16.43a6 6 0 0 1 7 0" /><path d="M12 20h.01" />
       </symbol>
-      <symbol id="g-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="7.5" /><path d="m21 21-4.3-4.3" />
-      </symbol>
-      <symbol id="g-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <symbol id="g-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <rect x="3" y="4.2" width="18" height="6.6" rx="3.3" /><circle cx="8" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
         <rect x="3" y="13.2" width="18" height="6.6" rx="3.3" /><circle cx="16" cy="16.5" r="1.5" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="g-battery" viewBox="0 0 27 13" fill="none" stroke="currentColor" stroke-width="1.1">
-        <rect x="0.55" y="0.55" width="22" height="11.9" rx="3.4" opacity="0.55" />
-        <path d="M24.4 4.6c1 .35 1.6 1.2 1.6 1.85s-.6 1.5-1.6 1.85z" fill="currentColor" stroke="none" opacity="0.55" />
-        <rect x="2.2" y="2.2" width="13.6" height="8.6" rx="2" fill="currentColor" stroke="none" />
+        <rect x="0.55" y="0.55" width="22" height="11.9" rx="3.4" opacity="0.5" />
+        <path d="M24.4 4.6c1 .35 1.6 1.2 1.6 1.85s-.6 1.5-1.6 1.85z" fill="currentColor" stroke="none" opacity="0.5" />
+        <rect x="2.2" y="2.2" width="14.6" height="8.6" rx="2" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="g-github" viewBox="0 0 24 24">
         <path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
       </symbol>
     </svg>
 
-    <header class="nav">
-      <div class="nav-in">
-        <a class="nav-mark" href="#top">fleet</a>
-        <nav class="nav-links">
-          <a href="#states">States</a>
+    <header class="nav" id="nav">
+      <div class="nav-in wrap">
+        <a class="brand" href="#main" aria-label="fleet — back to top">
+          <span class="mark" aria-hidden="true"><svg><use href="#g-alert" /></svg></span>
+          <span class="brand-name">fleet</span>
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#features">Features</a>
           <a href="#how">How it works</a>
           <a href="#install">Install</a>
         </nav>
-        <a class="nav-gh" data-repo href="#" target="_blank" rel="noopener" aria-label="Source on GitHub">
-          <svg class="g" width="17" height="17" aria-hidden="true"><use href="#g-github" /></svg>
+        <a class="nav-gh" data-repo href="#" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#g-github" /></svg>
+          <span>GitHub</span>
         </a>
       </div>
     </header>
 
-    <main id="top" tabindex="-1">
+    <main id="main" tabindex="-1">
+      <!-- ── hero ──────────────────────────────────────────────────────── -->
       <section class="hero wrap">
         <div class="hero-copy">
-          <p class="eyebrow reveal">macOS menu bar · Claude Code</p>
-          <h1 class="reveal">Know which agent<br />is waiting on you.</h1>
-          <p class="lead reveal">
-            fleet shows every AI coding agent running on this machine — and puts
-            a count in your menu bar the moment one stops and needs a human. No
-            more finding a permission prompt that has been sitting there for ten
-            minutes.
+          <p class="kicker rise" style="--i: 0">A menu bar app for Claude Code</p>
+          <h1 class="rise" style="--i: 1">Know which agent is waiting&nbsp;on&nbsp;you.</h1>
+          <p class="lead rise" style="--i: 2">
+            fleet sits in your menu bar and watches every Claude Code session on
+            your Mac. When one stops for a permission prompt, you see it straight
+            away, not ten minutes later.
           </p>
-          <div class="cta reveal">
-            <a class="btn btn-primary" href="#install">Install</a>
-            <a class="btn btn-ghost" data-repo href="#" target="_blank" rel="noopener">
-              <svg class="g" width="15" height="15" aria-hidden="true"><use href="#g-github" /></svg>
-              Source
+          <div class="actions rise" style="--i: 3">
+            <a class="btn btn-solid" href="#install">
+              Install fleet
+              <svg class="btn-ico" aria-hidden="true"><use href="#g-arrow-down" /></svg>
+            </a>
+            <a class="btn btn-quiet" data-repo href="#" target="_blank" rel="noopener">
+              <svg class="btn-ico" aria-hidden="true"><use href="#g-github" /></svg>
+              View source
             </a>
           </div>
-          <ul class="specs reveal">
+          <ul class="facts rise" style="--i: 4">
             <li>Free and open source</li>
-            <li>Native Swift, no Electron</li>
-            <li>Idle at 0% CPU</li>
+            <li>Native Swift</li>
             <li>macOS 14+</li>
           </ul>
         </div>
 
-        <!-- The app on a machine: menu bar, open dropdown, and the terminal the
-             blocked session is sitting in. Drawn, not screenshotted. -->
+        <!-- A slice of desktop: the menu bar, the dropdown hanging from it, and
+             the terminal one of the sessions is blocked in. Drawn, not
+             screenshotted, at the app's own point sizes and system colours. -->
         <figure
-          class="mac reveal"
+          class="scene rise"
+          style="--i: 2"
           role="img"
-          aria-label="A MacBook showing the fleet dropdown open in the menu bar, two blocked sessions sorted above the working ones, beside the terminals they are running in."
+          aria-label="The fleet dropdown open under its menu bar icon. Sessions that need you are grouped at the top, above the working and idle ones."
         >
-          <div class="mac-lid">
-            <div class="mac-screen">
-              <div class="desk">
-                <span class="mac-notch"></span>
+          <div class="wallpaper"></div>
 
-                <div class="mb">
-                  <span class="mb-app">Terminal</span>
-                  <span class="mb-menu">Shell</span>
-                  <span class="mb-menu">Edit</span>
-                  <span class="mb-menu">View</span>
-                  <span class="mb-menu">Window</span>
-                  <span class="mb-menu">Help</span>
-                  <span class="mb-gap"></span>
-                  <span class="mb-badge" id="bar-badge">
-                    <svg class="g" width="9" height="9" aria-hidden="true"><use href="#g-triangle" /></svg>
-                    <span id="bar-count">1</span>
-                  </span>
-                  <svg class="g mb-ico mb-batt" aria-hidden="true"><use href="#g-battery" /></svg>
-                  <svg class="g mb-ico" aria-hidden="true"><use href="#g-wifi" /></svg>
-                  <svg class="g mb-ico" aria-hidden="true"><use href="#g-search" /></svg>
-                  <svg class="g mb-ico" aria-hidden="true"><use href="#g-control" /></svg>
-                  <span class="mb-clock" id="clock">Tue 8 Sep 13:01</span>
-                </div>
+          <div class="menubar">
+            <span class="mb-app">Terminal</span>
+            <span class="mb-menu">Shell</span>
+            <span class="mb-menu">Edit</span>
+            <span class="mb-menu">View</span>
+            <span class="mb-menu mb-extra">Window</span>
+            <span class="mb-menu mb-extra">Help</span>
+            <span class="mb-gap"></span>
+            <span class="mb-fleet" id="mb-fleet">
+              <svg><use href="#g-alert" /></svg>
+              <span id="mb-count">1</span>
+            </span>
+            <svg class="mb-ico mb-batt"><use href="#g-battery" /></svg>
+            <svg class="mb-ico"><use href="#g-wifi" /></svg>
+            <svg class="mb-ico mb-extra"><use href="#g-control" /></svg>
+            <span class="mb-clock" id="clock">Sun 27 Sep 9:41</span>
+          </div>
 
-                <div class="win">
-                  <div class="win-head">
-                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                    <span class="win-title">api — claude — 120×34</span>
-                  </div>
-                  <div class="win-body">
-                    <span class="l"><i>$</i> claude</span>
-                    <span class="l dimmed">Reading checkout/total.rb …</span>
-                    <span class="l dimmed">Edited checkout/total.rb</span>
-                    <span class="l dimmed">Edited spec/checkout/total_spec.rb</span>
-                    <span class="l dimmed">Edited config/routes.rb</span>
-                    <span class="l dimmed">3 files changed, 41 insertions</span>
-                    <span class="l">&nbsp;</span>
-                    <span class="l">Run <b>bundle exec rspec spec/checkout</b>?</span>
-                    <span class="l dimmed">1. Yes</span>
-                    <span class="l dimmed">2. Yes, and don't ask again</span>
-                    <span class="l dimmed">3. No, tell Claude what to do differently</span>
-                    <span class="l">&nbsp;</span>
-                    <span class="l caret">▍</span>
-                  </div>
-                </div>
+          <div class="term">
+            <div class="term-bar"><i></i><i></i><i></i><span>api — claude</span></div>
+            <div class="term-body">
+              <p class="t-dim"><span class="t-ok">●</span> Update(checkout/total.rb)</p>
+              <p class="t-dim"><span class="t-ok">●</span> Update(spec/checkout/total_spec.rb)</p>
+              <div class="t-box">
+                <p class="t-strong">Bash command</p>
+                <p class="t-cmd">bundle exec rspec spec/checkout</p>
+                <p>Do you want to proceed?</p>
+                <p class="t-sel">❯ 1. Yes</p>
+                <p class="t-dim">&nbsp;&nbsp;2. Yes, and don't ask again</p>
+                <p class="t-dim">&nbsp;&nbsp;3. No, tell Claude what to do</p>
+              </div>
+            </div>
+          </div>
 
-                <div class="panel">
-                  <div class="panel-head">
-                    <span class="panel-title">fleet</span>
-                    <span class="panel-summary" id="summary">1 waiting · 2 working</span>
-                  </div>
-                  <div class="rows" id="rows">
-                    <article class="row" data-state="waiting">
-                      <svg class="g ico" width="14" height="14" aria-hidden="true"><use href="#g-alert" /></svg>
-                      <span class="meta">
-                        <span class="r-title">checkout-total-error</span>
-                        <span class="r-sub">
-                          <span class="r-tag">claude</span>
-                          <span class="r-path">~/projects/api</span>
-                          <span class="r-dot">·</span>
-                          <span class="r-status">permission prompt</span>
-                        </span>
-                      </span>
-                      <span class="r-age">12h</span>
-                      <svg class="g chev" width="10" height="10" aria-hidden="true"><use href="#g-chevron" /></svg>
-                    </article>
-
-                    <article class="row" data-state="working">
-                      <svg class="g ico" width="14" height="14" aria-hidden="true"><use href="#g-loader" /></svg>
-                      <span class="meta">
-                        <span class="r-title">docs-search-update</span>
-                        <span class="r-sub">
-                          <span class="r-tag">claude</span>
-                          <span class="r-path">~/projects/me</span>
-                          <span class="r-dot">·</span>
-                          <span class="r-status">busy</span>
-                        </span>
-                      </span>
-                      <span class="r-age">25m</span>
-                      <svg class="g chev" width="10" height="10" aria-hidden="true"><use href="#g-chevron" /></svg>
-                    </article>
-
-                    <article class="row" data-state="idle">
-                      <svg class="g ico" width="14" height="14" aria-hidden="true"><use href="#g-check" /></svg>
-                      <span class="meta">
-                        <span class="r-title">ui-61</span>
-                        <span class="r-sub">
-                          <span class="r-tag">claude</span>
-                          <span class="r-path">~/projects/ui</span>
-                          <span class="r-dot">·</span>
-                          <span class="r-status">idle</span>
-                        </span>
-                      </span>
-                      <span class="r-age">13h</span>
-                      <svg class="g chev" width="10" height="10" aria-hidden="true"><use href="#g-chevron" /></svg>
-                    </article>
-
-                    <!-- This one flips to blocked, and sorts itself to the top. -->
-                    <article class="row" data-state="working" data-flip data-busy="running · bg" data-blocked="blocked · bg">
-                      <svg class="g ico" width="14" height="14" aria-hidden="true"><use href="#g-loader" /></svg>
-                      <span class="meta">
-                        <span class="r-title">Move old settings page to a new…</span>
-                        <span class="r-sub">
-                          <span class="r-tag">claude</span>
-                          <span class="r-path">~/projects/me/web-app</span>
-                          <span class="r-dot">·</span>
-                          <span class="r-status">running · bg</span>
-                        </span>
-                      </span>
-                      <span class="r-age">5d</span>
-                      <svg class="g chev" width="10" height="10" aria-hidden="true"><use href="#g-chevron" /></svg>
-                    </article>
-
-                    <article class="row" data-state="idle">
-                      <svg class="g ico" width="14" height="14" aria-hidden="true"><use href="#g-check" /></svg>
-                      <span class="meta">
-                        <span class="r-title">email-queue-retry</span>
-                        <span class="r-sub">
-                          <span class="r-tag">claude</span>
-                          <span class="r-path">~/projects/api</span>
-                          <span class="r-dot">·</span>
-                          <span class="r-status">idle</span>
-                        </span>
-                      </span>
-                      <span class="r-age">2d</span>
-                      <svg class="g chev" width="10" height="10" aria-hidden="true"><use href="#g-chevron" /></svg>
-                    </article>
-                  </div>                  <div class="panel-foot">
-                    <span class="foot-btn">
-                      <svg class="g" width="10" height="10" aria-hidden="true"><use href="#g-refresh" /></svg> Refresh
+          <div class="panel" id="panel">
+            <div class="p-head">
+              <span class="tile tile-lg" data-state="waiting" id="p-tile"><svg><use href="#g-alert" /></svg></span>
+              <span class="p-head-text">
+                <span class="p-headline" id="p-headline">1 session needs you</span>
+                <span class="p-breakdown" id="p-breakdown">2 working · 1 idle</span>
+              </span>
+            </div>
+            <div class="p-sep"></div>
+            <div class="p-list" id="p-list">
+              <div class="p-sec" data-sec="waiting">
+                <p class="p-sec-title">Needs you <span class="n">1</span></p>
+                <div class="p-rows">
+                  <div class="p-row" data-state="waiting" data-key="checkout" data-rank="1">
+                    <span class="tile"><svg><use href="#g-alert" /></svg></span>
+                    <span class="p-meta">
+                      <span class="p-title-line"><span class="p-title">checkout-total-error</span></span>
+                      <span class="p-sub"><span class="p-status">permission prompt</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
                     </span>
-                    <span class="mb-gap"></span>
-                    <svg class="g" width="12" height="12" aria-hidden="true"><use href="#g-settings" /></svg>
-                    <span class="foot-btn">Quit</span>
+                    <span class="p-trail"><span class="p-age">12h</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
+                  </div>
+                </div>
+              </div>
+              <div class="p-sec" data-sec="working">
+                <p class="p-sec-title">Working <span class="n">2</span></p>
+                <div class="p-rows">
+                  <div class="p-row" data-state="working" data-key="agents" data-rank="0">
+                    <span class="tile"><svg><use href="#g-loader" /></svg></span>
+                    <span class="p-meta">
+                      <span class="p-title-line"><span class="p-title">docs-search-update</span></span>
+                      <span class="p-sub"><span class="p-status">busy</span><span class="p-dot">·</span><span class="p-path">~/projects/me</span></span>
+                    </span>
+                    <span class="p-trail"><span class="p-age">25m</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
+                  </div>
+                  <!-- This one blocks, and moves itself up into "Needs you". -->
+                  <div class="p-row" data-state="working" data-key="migration" data-rank="3" data-flip data-busy="running" data-blocked="blocked">
+                    <span class="tile"><svg><use href="#g-loader" /></svg></span>
+                    <span class="p-meta">
+                      <span class="p-title-line"><span class="p-title">Move old settings page to a new layout</span><span class="p-bg">bg</span></span>
+                      <span class="p-sub"><span class="p-status">running</span><span class="p-dot">·</span><span class="p-path">~/projects/me/web-app</span></span>
+                    </span>
+                    <span class="p-trail"><span class="p-age">5d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
+                  </div>
+                </div>
+              </div>
+              <div class="p-sec" data-sec="idle">
+                <p class="p-sec-title">Idle <span class="n">1</span></p>
+                <div class="p-rows">
+                  <div class="p-row" data-state="idle" data-key="webhook" data-rank="2">
+                    <span class="tile"><svg><use href="#g-check" /></svg></span>
+                    <span class="p-meta">
+                      <span class="p-title-line"><span class="p-title">email-queue-retry</span></span>
+                      <span class="p-sub"><span class="p-status">idle</span><span class="p-dot">·</span><span class="p-path">~/projects/api</span></span>
+                    </span>
+                    <span class="p-trail"><span class="p-age">2d</span><svg class="p-chev"><use href="#g-chevron" /></svg></span>
                   </div>
                 </div>
               </div>
             </div>
+            <div class="p-sep"></div>
+            <div class="p-foot">
+              <span class="p-btn"><svg class="p-ico-sm"><use href="#g-refresh" /></svg>Refresh</span>
+              <span class="p-grow"></span>
+              <span class="p-btn"><svg class="p-ico-md"><use href="#g-settings" /></svg></span>
+              <span class="p-btn">Quit</span>
+            </div>
           </div>
-          <div class="mac-deck"><span class="mac-lip"></span></div>
-          <figcaption>Blocked sessions sort themselves to the top, on their own.</figcaption>
         </figure>
       </section>
 
-      <section class="statement wrap reveal">
-        <h2>A blocked agent looks<br />exactly like a busy one.</h2>
-        <p>
-          Until you go and check. fleet reads the same session list the CLI
-          publishes, sorts whatever needs a human to the top, and shows that
-          count in preference to the busy ones. That is the whole app.
-        </p>
-      </section>
-
-      <section class="states wrap" id="states">
-        <p class="eyebrow reveal">Four states, four shapes</p>
-        <ul class="state-grid">
-          <li class="state reveal" data-state="waiting">
-            <svg class="g" width="20" height="20" aria-hidden="true"><use href="#g-alert" /></svg>
-            <h3>Waiting on you</h3>
-            <p>Stopped on a permission prompt. The row stays tinted, hover or not.</p>
+      <!-- ── legend ────────────────────────────────────────────────────── -->
+      <section class="legend wrap" aria-labelledby="legend-title">
+        <h2 class="visually-hidden" id="legend-title">Session states</h2>
+        <ul class="legend-list">
+          <li class="reveal" data-state="waiting">
+            <span class="tile"><svg><use href="#g-alert" /></svg></span>
+            <span><b>Needs you</b><small>Stopped on a prompt</small></span>
           </li>
-          <li class="state reveal" data-state="working">
-            <svg class="g" width="20" height="20" aria-hidden="true"><use href="#g-loader" /></svg>
-            <h3>Working</h3>
-            <p>Doing something on its own. You are not needed yet.</p>
+          <li class="reveal" data-state="working">
+            <span class="tile"><svg><use href="#g-loader" /></svg></span>
+            <span><b>Working</b><small>Busy on its own</small></span>
           </li>
-          <li class="state reveal" data-state="idle">
-            <svg class="g" width="20" height="20" aria-hidden="true"><use href="#g-check" /></svg>
-            <h3>Idle</h3>
-            <p>Alive, finished, nothing pending.</p>
+          <li class="reveal" data-state="idle">
+            <span class="tile"><svg><use href="#g-check" /></svg></span>
+            <span><b>Idle</b><small>Finished, nothing pending</small></span>
           </li>
-          <li class="state reveal" data-state="unknown">
-            <svg class="g" width="20" height="20" aria-hidden="true"><use href="#g-dashed" /></svg>
-            <h3>Unknown</h3>
-            <p>Running, but the provider said a word we do not recognise.</p>
+          <li class="reveal" data-state="unknown">
+            <span class="tile"><svg><use href="#g-dashed" /></svg></span>
+            <span><b>Other</b><small>A status fleet doesn't know</small></span>
           </li>
         </ul>
-        <p class="note reveal">
-          Each state gets its own shape as well as its own colour, so the list
-          reads in monochrome and for colour-blind users.
+        <p class="legend-note reveal">
+          Every state has its own shape as well as its own colour, so the list
+          still reads in monochrome.
         </p>
       </section>
 
-      <section class="features wrap">
-        <article class="feature reveal">
-          <span class="num">01</span>
-          <h3>Sorted by who needs you</h3>
-          <p>
-            Blocked sessions first, then the most recent. The ordering is the
-            product — whatever needs a human is always at the top of the list,
-            and the menu bar count shows those in preference to the busy ones.
-          </p>
-        </article>
-        <article class="feature reveal">
-          <span class="num">02</span>
-          <h3>One click back to the tab</h3>
-          <p>
-            fleet resolves a session's pid to its terminal and walks the process
-            tree to the owning app. iTerm2 and Terminal focus the exact tab;
-            anything else is brought forward; background sessions have no
-            terminal, so their working directory opens in Finder. Right-click
-            any row for <em>Reveal in Finder</em> and <em>Copy Path</em>.
-          </p>
-        </article>
-        <article class="feature reveal">
-          <span class="num">03</span>
-          <h3>Idle at 0% CPU</h3>
-          <p>
-            Refreshes come from filesystem events on <code>~/.claude/sessions</code>,
-            not a poll loop. If one fails, the last good list stays on screen with
-            the error beside it — an empty menu means nothing is running, never
-            that the lookup broke.
-          </p>
-        </article>
-      </section>
-
-      <section class="how wrap" id="how">
-        <div class="how-copy">
-          <p class="eyebrow reveal">How it works</p>
-          <h2 class="reveal">One documented command,<br />rendered honestly.</h2>
-          <p class="reveal">
-            Claude Code ships an official machine-readable listing. fleet calls
-            it and draws the result. No private file formats are parsed and
-            nothing is scraped, so an upstream change is far less likely to
-            break it. The CLI already drops dead sessions and merges interactive
-            and background ones into a single list.
-          </p>
-          <p class="reveal">
-            Claude Code support is complete. Codex is next — it has no
-            <code>--json</code>, so the viable source is a read-only SQLite file.
-          </p>
-        </div>
-        <div class="how-code reveal">
-          <div class="code">
-            <span class="code-line"><span class="p">$</span><span class="cmd">claude agents --json</span></span>
-          </div>
-          <p class="code-cap">And to see it without opening the menu:</p>
-          <div class="code">
-            <span class="code-line"><span class="p">$</span><span class="cmd">Fleet --print</span><span class="c"># what the collectors see</span></span>
-            <span class="code-line"><span class="p">$</span><span class="cmd">Fleet --where</span><span class="c"># where each row would take you</span></span>
-            <span class="code-line"><span class="p">$</span><span class="cmd">Fleet --preview out.png</span><span class="c"># the dropdown, headless</span></span>
-          </div>
+      <!-- ── features ──────────────────────────────────────────────────── -->
+      <section class="section wrap" id="features" aria-labelledby="features-title">
+        <header class="sec-head reveal">
+          <h2 id="features-title">Made to be glanced&nbsp;at.</h2>
+          <p>One job, done quietly: tell you when an agent needs a human.</p>
+        </header>
+        <div class="features">
+          <article class="feature reveal">
+            <svg class="f-ico" aria-hidden="true"><use href="#g-sort" /></svg>
+            <h3>Blocked sessions sort first</h3>
+            <p>
+              Whatever needs you is always at the top. The menu bar counts it
+              before anything that's merely busy.
+            </p>
+          </article>
+          <article class="feature reveal">
+            <svg class="f-ico" aria-hidden="true"><use href="#g-click" /></svg>
+            <h3>One click back to the tab</h3>
+            <p>
+              The exact tab in iTerm2 or Terminal, the right window in Zed.
+              Background sessions open in a terminal, attached.
+            </p>
+          </article>
+          <article class="feature reveal">
+            <svg class="f-ico" aria-hidden="true"><use href="#g-gauge" /></svg>
+            <h3>Idle at 0% CPU</h3>
+            <p>
+              Refreshes on filesystem events instead of polling. Native Swift,
+              no Electron, nothing churning in the background.
+            </p>
+          </article>
+          <article class="feature reveal">
+            <svg class="f-ico" aria-hidden="true"><use href="#g-history" /></svg>
+            <h3>Never a false empty</h3>
+            <p>
+              If a refresh fails, the last good list stays up with the reason
+              beside it. An empty menu always means nothing is running.
+            </p>
+          </article>
         </div>
       </section>
 
-      <section class="install wrap" id="install">
-        <div class="install-in reveal">
-          <p class="eyebrow">Install</p>
-          <h2>Two commands, then it lives in your menu bar.</h2>
-          <div class="code code-lg" data-copy="git clone https://github.com/walkerthecreator/fleet.git &amp;&amp; cd fleet
+      <!-- ── how it works ──────────────────────────────────────────────── -->
+      <section class="section wrap" id="how" aria-labelledby="how-title">
+        <header class="sec-head reveal">
+          <h2 id="how-title">Reads the CLI. Nothing&nbsp;else.</h2>
+          <p>
+            fleet runs <code>claude agents --json</code>, the listing Claude Code
+            publishes for scripts, and draws what comes back. It never parses
+            private files, so an update upstream is unlikely to break it.
+          </p>
+        </header>
+
+        <div class="map reveal">
+          <div class="map-in">
+            <div class="map-bar">
+              <span class="map-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>zsh</span>
+            </div>
+            <pre class="json"><code><span class="j-prompt" aria-hidden="true">$ </span>claude agents --json
+<span class="j-p">[</span>
+  <span class="j-p">{</span>
+    <span class="j-field" data-link="name" tabindex="0"><span class="j-k">"name"</span><span class="j-p">:</span> <span class="j-s">"checkout-total-error"</span></span><span class="j-p">,</span>
+    <span class="j-field" data-link="cwd" tabindex="0"><span class="j-k">"cwd"</span><span class="j-p">:</span> <span class="j-s">"/Users/you/projects/api"</span></span><span class="j-p">,</span>
+    <span class="j-field" data-link="status" tabindex="0"><span class="j-k">"status"</span><span class="j-p">:</span> <span class="j-s j-wait">"waiting"</span></span><span class="j-p">,</span>
+    <span class="j-field" data-link="reason" tabindex="0"><span class="j-k">"waitingFor"</span><span class="j-p">:</span> <span class="j-s">"permission prompt"</span></span><span class="j-p">,</span>
+    <span class="j-field" data-link="age" tabindex="0"><span class="j-k">"startedAt"</span><span class="j-p">:</span> <span class="j-n">1788162444664</span></span>
+  <span class="j-p">}</span>
+<span class="j-p">]</span></code></pre>
+          </div>
+
+          <span class="map-arrow" aria-hidden="true"><svg><use href="#g-arrow-right" /></svg></span>
+
+          <div class="map-out">
+            <div class="panel panel-solo" aria-label="The same session, as a row in fleet">
+              <div class="p-row" data-state="waiting">
+                <span class="tile" data-link="status"><svg><use href="#g-alert" /></svg></span>
+                <span class="p-meta">
+                  <span class="p-title-line"><span class="p-title" data-link="name">checkout-total-error</span></span>
+                  <span class="p-sub"><span class="p-status" data-link="reason">permission prompt</span><span class="p-dot">·</span><span class="p-path" data-link="cwd">~/projects/api</span></span>
+                </span>
+                <span class="p-trail"><span class="p-age" data-link="age">12h</span></span>
+              </div>
+            </div>
+            <p class="map-hint">Hover a field to see where it lands.</p>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li class="reveal">
+            <b>Event-driven.</b> It refreshes when <code>~/.claude/sessions</code>
+            changes, with a slow timer as a safety net.
+          </li>
+          <li class="reveal">
+            <b>Claude Code today.</b> Codex is next. It has no JSON listing, so
+            it needs a different source.
+          </li>
+        </ul>
+      </section>
+
+      <!-- ── install ───────────────────────────────────────────────────── -->
+      <section class="section wrap" id="install" aria-labelledby="install-title">
+        <header class="sec-head reveal">
+          <h2 id="install-title">Install in two commands.</h2>
+          <p>It builds from source, copies itself to <code>/Applications</code> and launches.</p>
+        </header>
+
+        <div class="codeblock reveal" data-copy="git clone https://github.com/walkerthecreator/fleet.git &amp;&amp; cd fleet
 ./Scripts/install.sh">
-            <div class="code-head">
-              <span class="code-name">zsh</span>
-              <button class="copy" type="button" aria-label="Copy install commands">
-                <svg class="g" width="13" height="13" aria-hidden="true"><use href="#g-copy" /></svg>
-                <span class="copy-label">Copy</span>
-              </button>
-            </div>
-            <div class="code-body">
-              <span class="code-line"><span class="p">$</span><span class="cmd">git clone <span data-repo-plain>https://github.com/walkerthecreator/fleet.git</span> &amp;&amp; cd fleet</span></span>
-              <span class="code-line"><span class="p">$</span><span class="cmd">./Scripts/install.sh</span></span>
-            </div>
+          <div class="cb-bar">
+            <span>Terminal</span>
+            <button class="copy" type="button">
+              <svg class="copy-ico" aria-hidden="true"><use href="#g-copy" /></svg>
+              <span class="copy-label">Copy</span>
+            </button>
           </div>
-          <p class="install-note">
-            Installs to <code>/Applications/fleet.app</code> and launches it.
-            Launch-at-login is a checkbox in the dropdown — macOS only registers
-            a login item for an app in <code>/Applications</code>, which is why
-            the script puts it there. To build without installing, run
-            <code>./Scripts/bundle.sh</code>.
-          </p>
-          <p class="install-note">
-            Building needs Swift 6 and macOS 14 or newer. The first time you
-            click a row, macOS asks for Automation permission — focusing a
-            terminal tab goes through Apple Events, and nothing else in the app
-            needs it.
-          </p>
-          <div class="cta">
-            <a class="btn btn-primary" data-repo href="#" target="_blank" rel="noopener">
-              <svg class="g" width="15" height="15" aria-hidden="true"><use href="#g-github" /></svg>
-              View on GitHub
-            </a>
-          </div>
+          <pre class="cb-body"><code><span class="j-prompt" aria-hidden="true">$ </span>git clone <span data-repo-plain>https://github.com/walkerthecreator/fleet.git</span> &amp;&amp; cd fleet
+<span class="j-prompt" aria-hidden="true">$ </span>./Scripts/install.sh</code></pre>
         </div>
+
+        <dl class="reqs reveal">
+          <div>
+            <dt>Requires</dt>
+            <dd>macOS 14 or later and Swift&nbsp;6.</dd>
+          </div>
+          <div>
+            <dt>Launch at login</dt>
+            <dd>Turn it on from the gear in the dropdown.</dd>
+          </div>
+          <div>
+            <dt>Permissions</dt>
+            <dd>Automation, asked the first time you click a row, to focus its terminal tab.</dd>
+          </div>
+        </dl>
       </section>
     </main>
 
-    <footer class="wrap">
-      <span class="foot-mark">fleet</span>
-      <span class="foot-note">Free and open source · macOS 14+</span>
-      <a class="foot-link" data-repo href="#" target="_blank" rel="noopener">GitHub</a>
+    <footer class="foot">
+      <div class="foot-in wrap">
+        <a class="brand brand-sm" href="#main" aria-label="fleet — back to top">
+          <span class="mark" aria-hidden="true"><svg><use href="#g-alert" /></svg></span>
+          <span class="brand-name">fleet</span>
+        </a>
+        <span class="foot-note">Free and open source.</span>
+        <a class="foot-link" data-repo href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </footer>
   </body>
 </html>

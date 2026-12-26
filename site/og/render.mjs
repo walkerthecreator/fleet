@@ -28,21 +28,28 @@ if (!chrome) {
 mkdirSync(dirname(out), { recursive: true });
 rmSync(out, { force: true });
 
-execFileSync(
-  chrome,
-  [
-    "--headless",
-    "--disable-gpu",
-    "--hide-scrollbars",
-    "--force-color-profile=srgb",
-    "--window-size=1200,630",
-    // Webfonts come off the network, so give them time to land before the shot.
-    "--virtual-time-budget=6000",
-    `--screenshot=${out}`,
-    `file://${page}`,
-  ],
-  { stdio: ["ignore", "ignore", "pipe"] },
-);
+try {
+  execFileSync(
+    chrome,
+    [
+      "--headless",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      "--force-color-profile=srgb",
+      "--window-size=1200,630",
+      // The card is designed dark; do not let the machine's appearance decide.
+      "--blink-settings=preferredColorScheme=0",
+      // Webfonts come off the network, so give them time to land before the shot.
+      "--virtual-time-budget=6000",
+      `--screenshot=${out}`,
+      `file://${page}`,
+    ],
+    // Headless Chrome sometimes writes the file and then never exits.
+    { stdio: ["ignore", "ignore", "pipe"], timeout: 30_000 },
+  );
+} catch (error) {
+  if (!existsSync(out)) throw error;
+}
 
 if (!existsSync(out)) {
   console.error("Chrome exited without writing an image.");

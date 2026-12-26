@@ -25,17 +25,26 @@ screenshotting `og/og.html` in headless Chrome at 1200×630. That page carries
 the same panel markup and the same state colours as the hero, so a card in
 Slack or on a timeline shows the app as the page shows it.
 
-The MacBook in the hero is drawn, not screenshotted: the frame follows a real
-14" MacBook Pro's proportions (the geometry is cribbed from `devices.css`), and
-the desktop inside it is the app's own menu — same rows, same states, same sort
-order — scaled up from life so it stays legible. It is animated, because the one
-thing a screenshot cannot show is the thing the app is for: a session blocking,
-and sorting itself to the top of the list.
+The dropdown in the hero is drawn, not screenshotted. Every size in its CSS is
+the app's own point value (from `SessionListView.swift` and `SessionRow.swift`)
+multiplied by one `--pt` variable, and its colours are the macOS system colours
+SwiftUI resolves to, so it can be scaled as a whole without drifting from the
+real thing. It follows the visitor's light or dark appearance, as the app does.
+It is animated because the one thing a screenshot cannot show is what the app
+is for: a session blocking and moving itself up into "Needs you". The loop runs
+only while the panel is on screen and the tab is visible, and not at all under
+reduced motion.
+
+Type is Mona Sans (its width axis narrowed for headings) and Geist Mono; the
+drawn app uses the Mac's system font, as the real one does.
+
+To check a narrow layout, headless Chrome will not shrink a window below about
+500px, so screenshot a page that frames the site in a 390px or 320px iframe.
 
 Entrances are gated on a `js` class that an inline script in `<head>` sets, so
 a browser that never runs the module gets the whole page rather than a screen
 of invisible elements.
 
-The page itself is black and white. The only colour on it is inside the app,
-where the colour means something. `base` is relative, so `dist/` can be served
+The page itself is monochrome. The only colour on it is inside the app and the
+legend that explains it, where every hue means a state. `base` is relative, so `dist/` can be served
 from a domain root or a project subpath (GitHub Pages) without a config change.
