@@ -53,36 +53,6 @@ if (nav) {
   }).observe(sentinel);
 }
 
-const navLinks = new Map<string, HTMLAnchorElement>();
-for (const el of document.querySelectorAll<HTMLAnchorElement>(".nav-links a[href^='#']")) {
-  navLinks.set(el.hash.slice(1), el);
-}
-
-const targets = [...navLinks.keys()]
-  .map((id) => document.getElementById(id))
-  .filter((el): el is HTMLElement => el !== null);
-
-if (targets.length > 0) {
-  // Sections are taller than the viewport, so "visible" is not the question:
-  // the one crossing a band just under the nav is.
-  const visible = new Set<string>();
-  const spy = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target.id);
-        else visible.delete(entry.target.id);
-      }
-      const current = targets.map((t) => t.id).find((id) => visible.has(id));
-      for (const [id, link] of navLinks) {
-        if (id === current) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }
-    },
-    { rootMargin: "-25% 0px -60% 0px" },
-  );
-  for (const target of targets) spy.observe(target);
-}
-
 // The skip link lands on <main>, which needs focus moved to it explicitly —
 // an href alone scrolls without changing where the next Tab goes.
 document.querySelector<HTMLAnchorElement>(".skip")?.addEventListener("click", () => {
@@ -332,6 +302,84 @@ for (const block of document.querySelectorAll<HTMLElement>("[data-copy]")) {
         getSelection()?.addRange(range);
       }
       settle("Press ⌘C", "#g-copy");
+    }
+  });
+}
+
+// ── ask your agent ───────────────────────────────────────────────────────────
+
+// The message has the agent read the script before running it.
+const ASK =
+  `Install fleet on this Mac. It is the menu bar app from ${REPO}. ` +
+  "Read https://fleet.nitinjaswal.space/install.sh first, tell me what it does, then run it.";
+
+const ask = document.getElementById("ask");
+const go = ask?.querySelector<HTMLButtonElement>(".ask-go");
+const pick = ask?.querySelector<HTMLButtonElement>(".ask-pick");
+const menu = ask?.querySelector<HTMLElement>(".ask-menu");
+const askIcon = go?.querySelector<HTMLImageElement>(".ask-ico");
+const askLabel = go?.querySelector(".ask-label");
+
+if (ask && go && pick && menu && askIcon && askLabel) {
+  const items = [...menu.querySelectorAll<HTMLButtonElement>("[data-run]")];
+  let agent = items[0];
+  let reset: number | undefined;
+
+  const rest = (): void => {
+    clearTimeout(reset);
+    askLabel.textContent = `Ask ${agent.dataset.name} to install`;
+  };
+
+  const open = (): void => {
+    menu.hidden = false;
+    pick.setAttribute("aria-expanded", "true");
+    agent.focus();
+  };
+  const close = (refocus: boolean): void => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    pick.setAttribute("aria-expanded", "false");
+    if (refocus) pick.focus();
+  };
+
+  pick.addEventListener("click", () => (menu.hidden ? open() : close(true)));
+
+  for (const item of items) {
+    item.addEventListener("click", () => {
+      agent = item;
+      for (const other of items) other.setAttribute("aria-checked", String(other === item));
+      askIcon.src = item.querySelector("img")?.src ?? askIcon.src;
+      rest();
+      close(true);
+    });
+  }
+
+  menu.addEventListener("keydown", (event) => {
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      items[(at + step + items.length) % items.length].focus();
+    } else if (event.key === "Escape") {
+      close(true);
+    } else if (event.key === "Tab") {
+      close(false);
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!ask.contains(event.target as Node)) close(false);
+  });
+
+  go.addEventListener("click", async () => {
+    const line = `${agent.dataset.run} "${ASK}"`;
+    try {
+      await navigator.clipboard.writeText(line);
+      askLabel.textContent = "Copied. Paste in Terminal";
+      clearTimeout(reset);
+      reset = window.setTimeout(rest, 2600);
+    } catch {
+      // Copying can be blocked. Show the line instead, already selected.
+      window.prompt("Copy this and paste it in Terminal:", line);
     }
   });
 }

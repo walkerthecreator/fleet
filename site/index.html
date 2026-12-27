@@ -41,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=swap"
       rel="stylesheet"
     />
     <script type="module" src="/src/main.ts"></script>
@@ -98,9 +98,6 @@
       <symbol id="g-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
       </symbol>
-      <symbol id="g-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
-      </symbol>
       <symbol id="g-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
       </symbol>
@@ -143,14 +140,9 @@
           <span class="mark" aria-hidden="true"><svg><use href="#g-logo" /></svg></span>
           <span class="brand-name">fleet</span>
         </a>
-        <nav class="nav-links" aria-label="Sections">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-          <a href="#install">Install</a>
-        </nav>
         <a class="nav-gh" data-repo href="#" target="_blank" rel="noopener">
           <svg aria-hidden="true"><use href="#g-github" /></svg>
-          <span>GitHub</span>
+          <span>Star on GitHub</span>
         </a>
       </div>
     </header>
@@ -159,26 +151,66 @@
       <!-- ── hero ──────────────────────────────────────────────────────── -->
       <section class="hero wrap">
         <div class="hero-copy">
-          <p class="kicker rise" style="--i: 0">A menu bar app for AI coding agents</p>
-          <h1 class="rise" style="--i: 1">Know which agent is waiting&nbsp;on&nbsp;you.</h1>
-          <p class="lead rise" style="--i: 2">
+          <h1 class="rise" style="--i: 0">Know which agent is waiting&nbsp;on&nbsp;you.</h1>
+          <p class="lead rise" style="--i: 1">
             fleet sits in your menu bar and counts the agents running on your
             Mac: Claude Code, Codex, Antigravity, OpenCode, Pi and more. When one
             stops and needs you, you see it straight away, not ten minutes later.
           </p>
-          <div class="actions rise" style="--i: 3">
-            <a class="btn btn-solid" href="#install">
-              Install fleet
-              <svg class="btn-ico" aria-hidden="true"><use href="#g-arrow-down" /></svg>
-            </a>
-            <a class="btn btn-quiet" data-repo href="#" target="_blank" rel="noopener">
-              <svg class="btn-ico" aria-hidden="true"><use href="#g-github" /></svg>
-              View source
-            </a>
+          <!-- Two ways in, one panel: run the line, or have an agent run it. -->
+          <div class="get rise" style="--i: 2">
+            <div class="get-row" data-copy="curl -fsSL https://fleet.nitinjaswal.space/install.sh | sh">
+              <code tabindex="0"><span class="j-prompt" aria-hidden="true">$ </span>curl -fsSL https://fleet.nitinjaswal.space/install.sh | sh</code>
+              <button class="copy get-end" type="button">
+                <svg class="copy-ico" aria-hidden="true"><use href="#g-copy" /></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <!-- data-run is how each agent takes a first message and stays open. -->
+            <div class="get-row ask" id="ask">
+              <button class="ask-go" type="button">
+                <img class="ask-ico" src="./icons/agents/claude.svg" alt="" width="16" height="16" />
+                <span class="ask-label" aria-live="polite">Ask Claude Code to install</span>
+              </button>
+              <button class="ask-pick get-end" type="button" aria-label="Choose an agent" aria-haspopup="menu" aria-expanded="false" aria-controls="ask-menu">
+                <svg aria-hidden="true"><use href="#g-chevron" /></svg>
+              </button>
+              <div class="ask-menu" id="ask-menu" role="menu" aria-label="Agent" hidden>
+                <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-name="Claude Code" data-run="claude">
+                  <img class="ask-ico" src="./icons/agents/claude.svg" alt="" width="16" height="16" />
+                  Claude Code
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-name="Codex" data-run="codex">
+                  <img class="ask-ico" src="./icons/agents/codex.svg" alt="" width="16" height="16" />
+                  Codex
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-name="OpenCode" data-run="opencode --prompt">
+                  <img class="ask-ico" src="./icons/agents/opencode.svg" alt="" width="16" height="16" />
+                  OpenCode
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-name="Antigravity" data-run="agy -i">
+                  <img class="ask-ico" src="./icons/agents/antigravity.svg" alt="" width="16" height="16" />
+                  Antigravity
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-name="Gemini CLI" data-run="gemini -i">
+                  <img class="ask-ico" src="./icons/agents/gemini.svg" alt="" width="16" height="16" />
+                  Gemini CLI
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-name="Copilot CLI" data-run="copilot -i">
+                  <img class="ask-ico" src="./icons/agents/copilot.svg" alt="" width="16" height="16" />
+                  Copilot CLI
+                  <svg class="ask-tick" aria-hidden="true"><use href="#g-done" /></svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <ul class="facts rise" style="--i: 4">
+          <ul class="facts rise" style="--i: 3">
             <li>Free and open source</li>
-            <li>Native Swift</li>
             <li>macOS 14+</li>
           </ul>
         </div>
@@ -480,12 +512,12 @@
       <!-- ── install ───────────────────────────────────────────────────── -->
       <section class="section wrap" id="install" aria-labelledby="install-title">
         <header class="sec-head reveal">
-          <h2 id="install-title">Install in two commands.</h2>
-          <p>It builds from source, copies itself to <code>/Applications</code> and launches.</p>
+          <h2 id="install-title">Or build it yourself.</h2>
+          <p>The line at the top downloads a ready-made app. With Swift 6, these two build the same one from source.</p>
         </header>
 
-        <div class="codeblock reveal" data-copy="git clone https://github.com/walkerthecreator/fleet.git &amp;&amp; cd fleet
-./Scripts/install.sh">
+        <div class="codeblock reveal" data-copy="git clone https://github.com/walkerthecreator/fleet.git
+cd fleet &amp;&amp; ./Scripts/install.sh">
           <div class="cb-bar">
             <span>Terminal</span>
             <button class="copy" type="button">
@@ -493,14 +525,14 @@
               <span class="copy-label">Copy</span>
             </button>
           </div>
-          <pre class="cb-body"><code><span class="j-prompt" aria-hidden="true">$ </span>git clone <span data-repo-plain>https://github.com/walkerthecreator/fleet.git</span> &amp;&amp; cd fleet
-<span class="j-prompt" aria-hidden="true">$ </span>./Scripts/install.sh</code></pre>
+          <pre class="cb-body"><code><span class="j-prompt" aria-hidden="true">$ </span>git clone <span data-repo-plain>https://github.com/walkerthecreator/fleet.git</span>
+<span class="j-prompt" aria-hidden="true">$ </span>cd fleet &amp;&amp; ./Scripts/install.sh</code></pre>
         </div>
 
         <dl class="reqs reveal">
           <div>
             <dt>Requires</dt>
-            <dd>macOS 14 or later and Swift&nbsp;6.</dd>
+            <dd>macOS 14 or later. Swift&nbsp;6 only if you build it.</dd>
           </div>
           <div>
             <dt>Launch at login</dt>

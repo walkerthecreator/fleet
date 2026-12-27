@@ -31,7 +31,8 @@
   --pt: 1px;
 
   --sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Terminal's own fonts, already on every Mac. */
+  --mono: "SF Mono", Menlo, ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
   /* The drawn app uses the Mac's own font, as the real one does. */
   --system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Mona Sans", system-ui, sans-serif;
 
@@ -201,44 +202,32 @@ main:focus { outline: none; }
   box-shadow: 0 1px 0 var(--line);
 }
 
-.nav-in { display: flex; align-items: center; gap: 28px; height: 100%; }
+.nav-in { display: flex; align-items: center; justify-content: space-between; height: 100%; }
 
-.nav-links { display: flex; gap: 4px; margin-left: auto; }
-
-.nav-links a,
 .nav-gh {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 34px;
-  padding-inline: 11px;
-  border-radius: 8px;
-  color: var(--muted);
+  padding-inline: 13px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--ink);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 540;
   text-decoration: none;
-  transition: color 0.15s, background-color 0.15s;
+  transition: background-color 0.15s;
 }
 
-.nav-links a:hover, .nav-gh:hover { color: var(--ink); background: var(--hl); }
-.nav-links a[aria-current] { color: var(--ink); }
-
-.nav-gh { margin-right: -11px; }
+.nav-gh:hover { background: var(--sunk); }
 .nav-gh svg { width: 16px; height: 16px; }
-
-@media (max-width: 640px) {
-  .nav-in { gap: 8px; }
-  .nav-links a[href="#features"] { display: none; }
-  .nav-gh span { display: none; }
-}
-
-@media (max-width: 400px) { .nav-links { display: none; } .nav-gh { margin-left: auto; } }
 
 /* ── hero ───────────────────────────────────────────────────────────────── */
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
   align-items: center;
   gap: clamp(40px, 5vw, 72px);
   padding-top: clamp(40px, 7vw, 88px);
@@ -247,14 +236,8 @@ main:focus { outline: none; }
 
 .hero-copy { max-width: 560px; }
 
-.kicker {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
 h1 {
-  margin: 18px 0 22px;
+  margin: 0 0 22px;
   font-size: clamp(44px, 5vw, 64px);
   font-weight: 640;
   font-stretch: 88%;
@@ -269,46 +252,128 @@ h1 {
   color: var(--ink-2);
 }
 
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+/* Installing, as one panel of two rows: run the line, or have an agent run it.
+   Dark on both pages, like the terminal it is for, and because most of the
+   agents' marks are drawn for dark. */
+.get {
+  --get: #1c1c1e;
+  --get-hover: #2b2b2e;
+  --get-line: rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 2;
+  max-width: 508px;
+  margin-top: 32px;
+  border-radius: 13px;
+  background: var(--get);
+  box-shadow: inset 0 0 0 1px var(--get-line), 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+  color: #f3f3f4;
+}
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding-inline: 18px;
+.get-row { position: relative; display: flex; align-items: stretch; height: 46px; }
+.get-row + .get-row { border-top: 1px solid var(--get-line); }
+
+/* One line at any width: it scrolls, and fades out where there is more. */
+.get code {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: none;
+  border-radius: 13px 0 0 0;
+  font: 12px/46px var(--mono);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: inherit;
+  mask-image: linear-gradient(to left, transparent, #000 14px);
+}
+
+.get .j-prompt { color: rgba(255, 255, 255, 0.4); }
+
+/* The two rows end in the same square, so their icons line up. */
+.get .get-end {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: auto;
+  padding: 0;
   border: 0;
-  border-radius: 11px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 560;
-  letter-spacing: -0.01em;
-  text-decoration: none;
+  border-radius: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
   cursor: pointer;
-  transition: background-color 0.15s, box-shadow 0.15s, transform 0.12s var(--ease);
+  transition: color 0.15s, background-color 0.15s;
 }
 
-.btn:active { transform: translateY(1px) scale(0.99); }
-.btn-ico { width: 15px; height: 15px; }
+.get .get-end:hover, .get .get-end[aria-expanded="true"] { background: var(--get-hover); color: #fff; }
+.get .copy.is-done, .get .copy.is-done:hover { color: #30d158; }
+.get .copy.get-end { border-radius: 0 13px 0 0; }
+.get .copy-ico, .ask-pick svg { width: 15px; height: 15px; }
 
-.btn-solid {
-  background: var(--ink);
-  color: var(--bg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.18),
-    0 4px 12px -4px rgba(0, 0, 0, 0.25);
+/* The icon alone. It still says "Copied" to a screen reader. */
+.get .copy-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.ask-go {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px 0 16px;
+  border: 0;
+  border-radius: 0 0 0 13px;
+  background: none;
+  color: inherit;
+  font: 540 13.5px/1 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
 }
 
-.btn-solid:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
-.btn-solid .btn-ico { transition: transform 0.2s var(--ease); }
-.btn-solid:hover .btn-ico { transform: translateY(2px); }
+.ask-go:hover { background: var(--get-hover); }
+.ask-go:active, .get .get-end:active { background: #3a3a3d; }
+.get .ask-pick { border-radius: 0 0 13px 0; }
+.ask-pick svg { transform: rotate(90deg); }
+.ask-ico { width: 16px; height: 16px; object-fit: contain; }
+.ask-ico[src*="opencode"] { border-radius: 4px; }
 
-.btn-quiet {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(0, 0, 0, 0.04);
+.ask-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 176px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--get);
+  box-shadow: inset 0 0 0 1px var(--get-line), 0 14px 34px -10px rgba(0, 0, 0, 0.5);
+  transform-origin: top right;
+  animation: ask-open 0.16s var(--ease);
 }
 
-.btn-quiet:hover { background: var(--sunk); }
+.ask-menu[hidden] { display: none; }
+
+.ask-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: 500 13px/1 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ask-menu button:hover, .ask-menu button:focus-visible { background: var(--get-hover); }
+.ask-tick { width: 13px; height: 13px; margin-left: auto; }
+.ask-menu [aria-checked="false"] .ask-tick { visibility: hidden; }
+
+@keyframes ask-open { from { opacity: 0; transform: scale(0.96); } }
 
 .facts {
   display: flex;
@@ -1032,6 +1097,6 @@ h2 {
   html { scroll-behavior: auto; }
   .js .rise { animation: none; }
   .js .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
-  .p-spin { animation: none; }
+  .p-spin, .ask-menu { animation: none; }
   .mb-fleet::after { transition: none; }
 }
