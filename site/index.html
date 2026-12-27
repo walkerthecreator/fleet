@@ -34,8 +34,10 @@
       content="The fleet dropdown: four agents, with the two that need you sorted above the working and idle ones."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <!-- The PNG is for browsers that cannot use an SVG here; iPhones never can. -->
+    <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -62,8 +64,9 @@
     <!-- Icon sprite, mostly Lucide. The ones inside the drawn app are the exact
          paths the app itself draws (Sources/FleetKit/Icons/Glyph.swift). -->
     <svg class="sprite" aria-hidden="true" focusable="false">
-      <symbol id="g-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+      <!-- The logo: a stack of agents. Same shape as public/favicon.svg. -->
+      <symbol id="g-logo" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="7.4" y="2.6" width="9.2" height="2.2" rx="1.1" /><rect x="5" y="6.5" width="14" height="2.2" rx="1.1" /><rect x="2.6" y="10.4" width="18.8" height="11" rx="3.4" />
       </symbol>
       <symbol id="g-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.64" stroke-linecap="round">
         <path d="M12.00 6.96L12.00 1.68" opacity="1.00" /> <path d="M8.44 8.44L4.70 4.70" opacity="0.89" />
@@ -137,7 +140,7 @@
     <header class="nav" id="nav">
       <div class="nav-in wrap">
         <a class="brand" href="#main" aria-label="fleet — back to top">
-          <span class="mark" aria-hidden="true"><svg><use href="#g-alert" /></svg></span>
+          <span class="mark" aria-hidden="true"><svg><use href="#g-logo" /></svg></span>
           <span class="brand-name">fleet</span>
         </a>
         <nav class="nav-links" aria-label="Sections">
@@ -514,7 +517,7 @@
     <footer class="foot">
       <div class="foot-in wrap">
         <a class="brand brand-sm" href="#main" aria-label="fleet — back to top">
-          <span class="mark" aria-hidden="true"><svg><use href="#g-alert" /></svg></span>
+          <span class="mark" aria-hidden="true"><svg><use href="#g-logo" /></svg></span>
           <span class="brand-name">fleet</span>
         </a>
         <span class="foot-note">Free and open source.</span>
