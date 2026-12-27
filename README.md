@@ -1,52 +1,21 @@
 # fleet
 
-A macOS menu bar app that shows every AI coding agent running on this machine —
-and, more to the point, tells you when one has stopped and is **waiting on you**.
+A macOS menu bar app that shows every AI coding agent running on your Mac, and
+tells you when one has stopped and is **waiting on you**.
 
-The problem it solves is not "how many agents are running". It is noticing, at a
-glance, that a session has been sitting on a permission prompt for ten minutes
-while you were looking somewhere else.
+[Website](https://fleet.nitinjaswal.space) ·
+[Latest release](https://github.com/walkerthecreator/fleet/releases/latest) ·
+[Report a bug](https://github.com/walkerthecreator/fleet/issues/new/choose)
 
-```
-▤• 4                       ← menu bar: four agents, and one or more needs you
+![The fleet menu in light and dark: two agents that need you at the top, each with an Open button, then the ones that are working or idle](docs/menu.webp)
 
-┌──────────────────────────────────────────┐
-│  4 Agents                            (⚙) │
-│  2 need you, 1 working                   │
-│                                          │
-│  Needs you                             2 │
-│ ╭──────────────────────────────────────╮ │
-│ │ ▣  checkout-total-error       (Open) │ │
-│ │    Permission prompt · Claude Code   │ │
-│ │ ▣  Move old settings page…    (Open) │ │
-│ │    Blocked · Claude Code             │ │
-│ ╰──────────────────────────────────────╯ │
-│  Working                               1 │
-│ ╭──────────────────────────────────────╮ │
-│ │ ▣  docs-search-update              ◌ │ │
-│ │    Codex in T3 Code · me             │ │
-│ ╰──────────────────────────────────────╯ │
-│  Idle                                  1 │
-│ ╭──────────────────────────────────────╮ │
-│ │ ▣  ui-61                       13h › │ │
-│ │    Antigravity in Terminal · ui      │ │
-│ ╰──────────────────────────────────────╯ │
-│ ╭──────────────────────────────────────╮ │
-│ │ Waiting over a week              3 › │ │
-│ ╰──────────────────────────────────────╯ │
-└──────────────────────────────────────────┘
-```
+The hard part is not knowing how many agents are running. It is noticing that
+one has been sitting on a permission prompt for ten minutes while you were
+looking somewhere else.
 
-The menu bar shows how many agents are running, with an orange dot when one of
-them needs you. Those always sort to the top. The menu bar item and the header
-are derived from the same `FleetSummary`, so they can never disagree. The panel
-follows Apple's grouped-list style, in light and dark; `Palette` in `Theme.swift`
-holds its colours. Refresh (⌘R), Settings (⌘,) and Quit (⌘Q) are behind the gear.
-
-A session that has waited on you for over a week moves to a section of its own at
-the bottom, folded shut, and leaves both counts. A number that never goes down stops being
-looked at. What matters is when it last did something, not when it started, so
-an old session that gets stuck today still counts.
+- **One count in the menu bar,** with an orange dot when an agent needs you.
+- **Whatever needs you is at the top,** and one click takes you to it.
+- **Nothing leaves your Mac.** No account, no server and no open port.
 
 ## Install
 
@@ -54,39 +23,54 @@ an old session that gets stuck today still counts.
 curl -fsSL https://fleet.nitinjaswal.space/install.sh | sh
 ```
 
-That downloads the latest release, checks it, and puts it in `/Applications`.
-Or build it from a clone, which needs Swift 6:
+That downloads the latest release, checks it, puts it in `/Applications` and
+opens it. Look for the stack icon in your menu bar. It needs macOS 14 or later.
+You can [read the script](site/public/install.sh) first.
+
+To start fleet when you log in, turn on **Launch at Login** in its gear menu.
+
+fleet is an early version, so a few things to know:
+
+- It is not notarized by Apple. The line above works, but a zip downloaded in a
+  browser will be blocked by macOS.
+- It does not update itself. Run the same line again to get the latest version.
+- It is built for Intel Macs too, but has not been tried on one yet.
+
+To build it yourself instead, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What it works with
+
+| Agent | Setup |
+|---|---|
+| Claude Code | none |
+| Anything running in Herdr or T3 Code | none |
+| Codex, Antigravity, OpenCode, Pi | turn it on under **Connected Agents** in the gear menu |
+
+[Other agents](#other-agents) says what turning one on changes, and what fleet
+cannot see yet.
+
+## Uninstall
+
+1. In the gear menu, turn off **Launch at Login** and everything under
+   **Connected Agents**. That takes fleet's hooks back out of your agents'
+   settings.
+2. Choose **Quit fleet** in the same menu.
+3. Delete the app and its folder:
 
 ```sh
-./Scripts/install.sh     # → /Applications/fleet.app, and launches it
+rm -rf /Applications/fleet.app ~/.fleet
 ```
 
-Or build without installing:
+If your account cannot write to `/Applications`, the app is in `~/Applications`
+instead. If you connected Codex or Antigravity and already had a hooks file,
+fleet's copy of the original is still next to it as `hooks.json.before-fleet`.
+You can delete that too.
 
-```sh
-./Scripts/bundle.sh && open ./build/fleet.app
-```
+Deleted the app before step 1? Install it again, turn those off, then delete it.
+Until you do, keep `~/.fleet`: the hooks left in your agents call a script in it,
+which does nothing once the app is gone.
 
-Launch-at-login lives behind the gear in the dropdown, but macOS only registers a login
-item for an app in `/Applications` — so use `install.sh` if you want it.
-
-Requires macOS 14+.
-
-`./Scripts/package.sh` makes the two files a release needs, `fleet.zip` and its
-checksum. The installer is `site/public/install.sh`.
-
-## Icons
-
-Icons are drawn as vector paths — no font, no asset catalog, no image files.
-`Sources/FleetKit/Icons/SVGPath.swift` parses SVG path data at runtime, so
-adding one means pasting the elements out of its `.svg` into `Glyph.swift`.
-
-Most glyphs are [Lucide](https://lucide.dev), and sets mix freely because the
-parser takes arbitrary path data. `Glyph.renderMode` says whether one is stroked
-or filled.
-
-The menu bar item is drawn into an `NSImage`. It has to be: a `MenuBarExtra`
-label keeps only text and images, and silently drops SwiftUI shapes.
+## Reading the menu
 
 Each row shows the icon of the app its agent runs in, and each state has its own
 *shape* on the right as well as its own section, so nothing relies on colour:
@@ -97,6 +81,14 @@ Each row shows the icon of the app its agent runs in, and each state has its own
 | working | a spinner |
 | idle, or unknown | its age |
 | waiting over a week | its age, inside the folded section |
+
+The panel shows in light or dark to match your Mac. Refresh (⌘R), Settings (⌘,)
+and Quit (⌘Q) are behind the gear.
+
+A session that has waited on you for over a week moves to a section of its own at
+the bottom, folded shut, and is no longer counted. A number that never goes down
+stops being looked at. What matters is when it last did something, not when it
+started, so an old session that gets stuck today still counts.
 
 ## Clicking a session
 
@@ -136,31 +128,6 @@ Focusing a tab uses Apple Events, so macOS asks for Automation permission the
 first time. Note that the grant is tied to the app's code signature — rebuilding
 with an ad-hoc signature can make macOS ask again.
 
-```sh
-.build/release/Fleet --where   # what clicking each session would do
-```
-
-## Seeing it without opening the menu
-
-```sh
-.build/release/Fleet --preview out.png   # every dropdown state, light and dark
-.build/release/Fleet --icons sheet.png     # every glyph, at real render sizes
-.build/release/Fleet --snapshot now.png    # your own sessions, in a real window
-```
-
-`--preview` renders the dropdown headlessly via `ImageRenderer`, so layout work
-does not need someone to open the menu and describe what they see. It draws
-every state side by side — the everyday list, a failed refresh over a stale
-list, empty, unavailable and loading — in light and dark, because the states
-nobody opens the menu to see are the ones that quietly rot. `--icons`
-does the same for the glyph set: vector path parsing compiles and runs happily
-while drawing something subtly wrong — a mirrored arc, an inverted sweep — and
-looking at the pixels is the only real check.
-
-Note that `ImageRenderer` cannot draw AppKit-backed controls, so the panel
-contains none: the gear opens a real `NSMenu` from a plain button rather than
-using SwiftUI's `Menu`, which the renderer drew as a placeholder.
-
 ## How it works
 
 Claude Code ships an official machine-readable listing:
@@ -188,9 +155,9 @@ listing, so they report to fleet instead. Turn each one on under **Connected
 Agents** in the gear menu, or from a terminal:
 
 ```sh
-.build/release/Fleet hooks                     # what is connected
-.build/release/Fleet hooks connect codex       # or antigravity, opencode, pi
-.build/release/Fleet hooks disconnect codex
+/Applications/fleet.app/Contents/MacOS/fleet hooks                     # what is connected
+/Applications/fleet.app/Contents/MacOS/fleet hooks connect codex       # or antigravity, opencode, pi
+/Applications/fleet.app/Contents/MacOS/fleet hooks disconnect codex
 ```
 
 | Agent | What connecting changes | Afterwards |
@@ -238,38 +205,13 @@ Neither needs any setup, and both can run agents fleet has no hook for.
 An agent seen from several sides is one row. Rows are matched by process or by
 session id, never by folder or title: two agents in one folder are two agents.
 
-To add another agent, give it a case in `AgentSession.Provider`, a parser in
-`HookEvent` (none is needed if its plugin sends fleet's own message format) and
-a file to install in `HookConnector`.
+## Contributing
 
-## Verifying
-
-```sh
-swift test                     # existing suite; live CLI check skipped by default
-FLEET_LIVE_CLI_TESTS=1 swift test --filter LiveCLIIntegrationTests
-.build/release/Fleet --print   # dump what the collectors see, then exit
-```
-
-`--print` runs the exact production code path from a terminal, which is more
-useful than squinting at the menu bar.
-
-The opt-in live check is skipped when Claude is unavailable. An empty session
-list is valid; CLI failures and unexpected output still fail the check.
-
-## Site
-
-The landing page lives in [`site/`](site) — Vite, plain TypeScript, no
-framework. `cd site && pnpm install && pnpm dev`. The dropdown in its hero is
-drawn in HTML from the same states and sort order as the app rather than
-screenshotted, so it never goes stale against a redesign.
-
-## Status
-
-Claude Code, Codex, Antigravity, OpenCode and Pi are supported, and so is
-anything running inside Herdr or T3 Code.
+Bug reports and pull requests are welcome.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers building, testing and adding an agent.
 
 ## License
 
 [MIT](LICENSE). The icon sets it draws from keep their own licenses, listed in
-[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md), and the Herdr and T3 Code icons on
-the landing page belong to those projects.
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md). The app icons on the landing page
+and in the picture above belong to their own projects.

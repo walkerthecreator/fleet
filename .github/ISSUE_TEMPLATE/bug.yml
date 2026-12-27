@@ -1,0 +1,58 @@
+name: Bug report
+description: Something is broken, missing or showing the wrong state
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else make it happen?
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Which agent?
+      multiple: true
+      options:
+        - Claude Code
+        - Codex
+        - Antigravity
+        - OpenCode
+        - Pi
+        - Another agent
+        - Not about one agent
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it run?
+      placeholder: Terminal, iTerm2, Herdr, T3 Code, VS Code…
+  - type: input
+    id: version
+    attributes:
+      label: fleet version
+      description: It is at the top of the gear menu.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: macOS version and chip
+      placeholder: macOS 15.6, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: print
+    attributes:
+      label: What fleet sees
+      description: |
+        Optional. The output of `/Applications/fleet.app/Contents/MacOS/fleet --print`.
+        It includes session titles and folder names, and issues are public, so change anything private first.
+      render: text
