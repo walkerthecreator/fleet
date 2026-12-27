@@ -51,6 +51,13 @@ an old session that gets stuck today still counts.
 ## Install
 
 ```sh
+curl -fsSL https://fleet.nitinjaswal.space/install.sh | sh
+```
+
+That downloads the latest release, checks it, and puts it in `/Applications`.
+Or build it from a clone, which needs Swift 6:
+
+```sh
 ./Scripts/install.sh     # → /Applications/fleet.app, and launches it
 ```
 
@@ -63,7 +70,10 @@ Or build without installing:
 Launch-at-login lives behind the gear in the dropdown, but macOS only registers a login
 item for an app in `/Applications` — so use `install.sh` if you want it.
 
-Requires macOS 14+ and Swift 6.
+Requires macOS 14+.
+
+`./Scripts/package.sh` makes the two files a release needs, `fleet.zip` and its
+checksum. The installer is `site/public/install.sh`.
 
 ## Icons
 

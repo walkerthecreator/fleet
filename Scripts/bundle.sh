@@ -12,12 +12,19 @@ VERSION="0.1.0"
 CONFIG="${CONFIG:-release}"
 APP="$ROOT/build/$APP_NAME.app"
 
-swift build -c "$CONFIG" --product Fleet
-BIN="$(swift build -c "$CONFIG" --show-bin-path)/Fleet"
+# UNIVERSAL=1 builds for both Apple silicon and Intel, for the download. It needs
+# full Xcode, so a plain build stays with this Mac's own chip.
+BUILD=(swift build -c "$CONFIG" --product Fleet)
+if [[ -n "${UNIVERSAL:-}" ]]; then BUILD+=(--arch arm64 --arch x86_64); fi
+
+"${BUILD[@]}"
+BIN="$("${BUILD[@]}" --show-bin-path)/Fleet"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+# Debug info names the folders this was built in.
+strip -S "$APP/Contents/MacOS/$APP_NAME" 2>/dev/null
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
