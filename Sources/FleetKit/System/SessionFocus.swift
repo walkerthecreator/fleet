@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 ///   is selected by matching its `tty` against the one the agent is attached to.
 /// - Zed opens a path in whichever window already contains it, so asking it to
 ///   open the session's folder brings forward the right project window.
+/// - Herdr's executable doubles as a command that drives its window, so it is
+///   asked to show the terminal the agent runs in.
 /// - Background sessions have no terminal of their own. If one is already
 ///   attached somewhere, that terminal is focused; otherwise a new one is opened
 ///   running `claude attach <id>`.
@@ -25,6 +27,8 @@ public enum SessionFocus {
         case selectTab(app: URL, tty: String)
         /// Ask an editor to open the folder, via its bundled CLI.
         case openInEditor(app: URL, cli: URL, folder: URL)
+        /// Have Herdr show the terminal at this address.
+        case showInHerdr(app: URL, terminal: String)
         /// Open a new terminal attached to a background session.
         case attach(shortID: String, cwd: URL?, title: String)
         /// The app is known but offers no way to pick a tab or window.
@@ -40,6 +44,8 @@ public enum SessionFocus {
                 "would select its tab in \(appName(app)) (\(tty))"
             case .openInEditor(let app, _, let folder):
                 "would bring forward the \(appName(app)) window for \(folder.path)"
+            case .showInHerdr(let app, let terminal):
+                "would show its terminal in \(appName(app)) (\(terminal))"
             case .attach(let id, _, _):
                 "would open a terminal running `claude attach \(id)`"
             case .activateApp(let app):
@@ -79,6 +85,10 @@ public enum SessionFocus {
         attachedAt: SessionLocation? = nil
     ) -> Plan {
         let fallback: Plan = session.cwd.map(Plan.reveal) ?? .nothing
+
+        if let terminal = session.herdrTerminal, let app = session.host {
+            return .showInHerdr(app: app, terminal: terminal)
+        }
 
         // Hosted by an app that keeps its processes to itself, like T3 Code.
         if !session.isBackground, session.pid == nil, let host = session.host {
@@ -146,6 +156,16 @@ public enum SessionFocus {
             // just made key, which is the one it opened the folder in.
             activate(app)
             return opened ? .focusedWindow(app: appName(app)) : .activatedApp(appName(app))
+
+        case .showInHerdr(let app, let terminal):
+            let shown = (try? await CommandRunner.run(
+                executable: app.appending(path: "Contents/MacOS/Herdr"),
+                arguments: ["do", "agent.focus", "--terminal", terminal], timeout: 5
+            ))?.exitCode == 0
+            // Herdr changes tabs without coming forward. If it could not, say
+            // because its window is closed, this still opens it.
+            activate(app)
+            return shown ? .focusedTab(app: appName(app)) : .activatedApp(appName(app))
 
         case .attach(let id, let cwd, let title):
             // Resolving the binary can fall back to a login shell; keep that off

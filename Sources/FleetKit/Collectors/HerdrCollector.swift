@@ -124,6 +124,7 @@ public struct HerdrCollector: SessionCollector {
             startedAt: pid.flatMap { LiveProcess(pid: $0) }.map { Date(timeIntervalSince1970: $0.startedAt) },
             nativeStatus: terminal.status,
             host: host,
+            herdrTerminal: terminal.address,
             lastActiveAt: detail.status_ms.map { Date(timeIntervalSince1970: $0 / 1_000) },
             isSelfReported: detail.reported == true && activity != .unknown
         )

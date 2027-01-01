@@ -31,6 +31,7 @@ enum SessionMerger {
                 continue
             }
             merged[match].host = terminal.host ?? merged[match].host
+            merged[match].herdrTerminal = terminal.herdrTerminal
             // Hooks miss some things: Codex does not say when you approve, and
             // Antigravity never says it is asking. An agent that announces its
             // state to the terminal does. Claude's own list needs no help.

@@ -133,6 +133,17 @@ struct FocusPlanTests {
         #expect(plan == .activateApp(URL(fileURLWithPath: "/Applications/\(app).app")))
     }
 
+    /// Bringing Herdr forward is not enough: it shows whichever tab it was on.
+    @Test("An agent in Herdr gets its own terminal, with or without a pid", arguments: [4242, nil] as [pid_t?])
+    func herdrShowsTerminal(pid: pid_t?) {
+        let app = URL(fileURLWithPath: "/Applications/Herdr.app")
+        var session = session(pid: pid)
+        session.host = app
+        session.herdrTerminal = "t7"
+        let plan = SessionFocus.plan(for: session, location: pid == nil ? nil : at("Herdr"))
+        #expect(plan == .showInHerdr(app: app, terminal: "t7"))
+    }
+
     @Test("An interactive session with no owning app reveals its folder")
     func unknownAppReveals() {
         let plan = SessionFocus.plan(for: session(), location: SessionLocation(tty: nil, appBundle: nil))

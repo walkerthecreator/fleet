@@ -74,6 +74,8 @@ public struct AgentSession: Identifiable, Equatable, Sendable {
     public let isBackground: Bool
     /// The app it runs in, e.g. `/Applications/Herdr.app`.
     public var host: URL?
+    /// Herdr's address for the terminal it runs in, e.g. `t7`, if it is in Herdr.
+    public internal(set) var herdrTerminal: String?
     /// When it last did anything, if that is known. `startedAt` is no stand-in:
     /// a session can run for weeks and get stuck a minute ago.
     public internal(set) var lastActiveAt: Date?
@@ -96,6 +98,7 @@ public struct AgentSession: Identifiable, Equatable, Sendable {
         nativeStatus: String? = nil,
         isBackground: Bool = false,
         host: URL? = nil,
+        herdrTerminal: String? = nil,
         lastActiveAt: Date? = nil,
         nativeID: String? = nil,
         isSelfReported: Bool = false
@@ -113,6 +116,7 @@ public struct AgentSession: Identifiable, Equatable, Sendable {
         self.nativeStatus = nativeStatus
         self.isBackground = isBackground
         self.host = host
+        self.herdrTerminal = herdrTerminal
         self.lastActiveAt = lastActiveAt
         self.nativeID = nativeID
         self.isSelfReported = isSelfReported

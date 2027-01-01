@@ -103,6 +103,7 @@ terminals is needed to *identify* the app; only to go further within one.
 | Where it runs | Result |
 |---|---|
 | iTerm2, Terminal.app | the exact tab, matched on `tty` |
+| Herdr | the exact terminal, via Herdr's own CLI |
 | Zed | the window with that project, via Zed's own CLI |
 | background sessions | the terminal already attached to it, or a new one running `claude attach <id>` |
 | Warp, Ghostty, VS Code | the app is brought forward |

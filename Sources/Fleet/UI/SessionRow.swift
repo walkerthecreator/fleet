@@ -8,6 +8,7 @@ struct SessionRow: View {
     var hasDivider = false
     @State private var isHovering = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let palette = Palette(scheme)
@@ -147,6 +148,9 @@ struct SessionRow: View {
             )
         }.value
         let plan = SessionFocus.plan(for: session, location: location, attachedAt: attachedAt)
+        // The menu closes by itself only when another app comes forward. If the
+        // agent's app is already in front, it would stay open and keep the keyboard.
+        dismiss()
         if await SessionFocus.perform(plan) == .noTarget {
             reveal()
         }

@@ -6,12 +6,12 @@ import Testing
 private func agent(
     _ id: String, _ provider: AgentSession.Provider, _ activity: AgentSession.Activity = .idle,
     pid: pid_t? = nil, detail: String? = nil, active: TimeInterval = 0,
-    nativeID: String? = nil, selfReported: Bool = false
+    nativeID: String? = nil, selfReported: Bool = false, herdrTerminal: String? = nil
 ) -> AgentSession {
     AgentSession(
         id: id, provider: provider, pid: pid, title: id,
         cwd: URL(fileURLWithPath: "/code"), activity: activity, detail: detail,
-        lastActiveAt: Date(timeIntervalSince1970: active),
+        herdrTerminal: herdrTerminal, lastActiveAt: Date(timeIntervalSince1970: active),
         nativeID: nativeID, isSelfReported: selfReported
     )
 }
@@ -36,6 +36,21 @@ struct SessionMergerTests {
         ])
         #expect(merged.map(\.id) == ["claude:a"])
         #expect(merged.first?.activity == .working)
+    }
+
+    @Test("Each agent keeps the address of its own Herdr terminal")
+    func herdrTerminal() {
+        let merged = merge([
+            "claude": [
+                agent("claude:a", .claude, pid: 10), agent("claude:b", .claude, pid: 20),
+                agent("claude:elsewhere", .claude, pid: 30),
+            ],
+            herdr: [
+                agent("herdr:t2", .claude, pid: 20, herdrTerminal: "t2"),
+                agent("herdr:t1", .claude, pid: 10, herdrTerminal: "t1"),
+            ],
+        ])
+        #expect(merged.map(\.herdrTerminal) == ["t1", "t2", nil])
     }
 
     @Test("A launcher between the terminal and the agent does not make two")
@@ -142,6 +157,7 @@ struct HerdrTests {
         let remote = HerdrCollector.Terminal(address: "box/t1", agent: "codex", status: "idle")
         let local = HerdrCollector.Terminal(address: "t1", agent: "codex", status: "idle")
         #expect(HerdrCollector.session(remote, detail, host: nil).pid == nil)
+        #expect(HerdrCollector.session(remote, detail, host: nil).herdrTerminal == "box/t1")
         #expect(HerdrCollector.session(local, detail, host: nil).pid == getpid())
     }
 }
