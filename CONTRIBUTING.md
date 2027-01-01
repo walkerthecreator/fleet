@@ -84,6 +84,10 @@ or filled.
 The menu bar item is drawn into an `NSImage`. It has to be: a `MenuBarExtra`
 label keeps only text and images, and silently drops SwiftUI shapes.
 
+The app icon, the one Finder and Login Items show, is drawn by
+`Scripts/icon.swift` each time `bundle.sh` runs. It is the same logo as
+`site/public/favicon.svg`; change one and the other has to follow by hand.
+
 The menu bar item and the panel's header are derived from the same
 `FleetSummary`, so they can never disagree. `Palette` in `Theme.swift` holds the
 panel's colours.

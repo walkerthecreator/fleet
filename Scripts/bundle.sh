@@ -8,7 +8,7 @@ cd "$ROOT"
 
 APP_NAME="fleet"
 BUNDLE_ID="com.walkerthecreator.fleet"
-VERSION="0.1.0"
+VERSION="0.1.1"
 CONFIG="${CONFIG:-release}"
 APP="$ROOT/build/$APP_NAME.app"
 
@@ -26,12 +26,20 @@ cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
 # Debug info names the folders this was built in.
 strip -S "$APP/Contents/MacOS/$APP_NAME" 2>/dev/null
 
+# Without this, Finder and Login Items show macOS's blank placeholder.
+ICONSET="$ROOT/build/AppIcon.iconset"
+rm -rf "$ICONSET"
+swift "$ROOT/Scripts/icon.swift" "$ICONSET"
+iconutil --convert icns "$ICONSET" --output "$APP/Contents/Resources/AppIcon.icns"
+rm -rf "$ICONSET"
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key><string>$APP_NAME</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
     <key>CFBundleName</key><string>$APP_NAME</string>
     <key>CFBundlePackageType</key><string>APPL</string>
