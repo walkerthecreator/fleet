@@ -8,7 +8,7 @@ cd "$ROOT"
 
 APP_NAME="fleet"
 BUNDLE_ID="com.walkerthecreator.fleet"
-VERSION="0.1.1"
+VERSION="0.1.2"
 CONFIG="${CONFIG:-release}"
 APP="$ROOT/build/$APP_NAME.app"
 
